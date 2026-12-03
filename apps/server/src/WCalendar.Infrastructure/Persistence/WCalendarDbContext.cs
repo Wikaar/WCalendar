@@ -7,7 +7,7 @@ namespace WCalendar.Infrastructure.Persistence;
 /// Primary EF Core context (schema <c>wcal</c>, snake_case names).
 /// Tables and constraints follow docs/DATA_MODEL.md.
 /// </summary>
-public sealed class WCalendarDbContext(DbContextOptions<WCalendarDbContext> options) : DbContext(options)
+public sealed partial class WCalendarDbContext(DbContextOptions<WCalendarDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshSession> RefreshSessions => Set<RefreshSession>();
@@ -20,6 +20,8 @@ public sealed class WCalendarDbContext(DbContextOptions<WCalendarDbContext> opti
     public DbSet<EventExclusion> EventExclusions => Set<EventExclusion>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<SyncMutation> SyncMutations => Set<SyncMutation>();
+    public DbSet<SyncChange> SyncChanges => Set<SyncChange>();
+    public DbSet<SyncState> SyncStates => Set<SyncState>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -175,6 +177,29 @@ public sealed class WCalendarDbContext(DbContextOptions<WCalendarDbContext> opti
             e.Property(x => x.Operation).HasMaxLength(32);
             e.Property(x => x.ResultJson).HasColumnType("jsonb");
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SyncChange>(e =>
+        {
+            e.ToTable("sync_changes", t =>
+            {
+                t.HasCheckConstraint("ck_sync_changes_scope", "scope_type IN ('USER','CALENDAR')");
+                t.HasCheckConstraint("ck_sync_changes_operation", "operation IN ('UPSERT','DELETE')");
+            });
+            e.HasKey(x => x.Cursor);
+            e.Property(x => x.Cursor).UseIdentityAlwaysColumn();
+            e.Property(x => x.ScopeType).HasMaxLength(16);
+            e.Property(x => x.EntityType).HasMaxLength(32);
+            e.Property(x => x.Operation).HasMaxLength(16);
+            e.HasIndex(x => new { x.ScopeType, x.ScopeId, x.Cursor });
+            e.HasIndex(x => x.ChangedAt);
+        });
+
+        modelBuilder.Entity<SyncState>(e =>
+        {
+            e.ToTable("sync_state");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.HasData(new SyncState { Id = 1, PurgedThroughCursor = 0 });
         });
 
         base.OnModelCreating(modelBuilder);

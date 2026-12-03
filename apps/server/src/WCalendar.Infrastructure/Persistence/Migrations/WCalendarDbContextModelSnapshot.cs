@@ -509,6 +509,66 @@ namespace WCalendar.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.SyncChange", b =>
+                {
+                    b.Property<long>("Cursor")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("cursor");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Cursor"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<long>("EntityVersion")
+                        .HasColumnType("bigint")
+                        .HasColumnName("entity_version");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("operation");
+
+                    b.Property<Guid>("ScopeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scope_id");
+
+                    b.Property<string>("ScopeType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("scope_type");
+
+                    b.HasKey("Cursor")
+                        .HasName("pk_sync_changes");
+
+                    b.HasIndex("ChangedAt")
+                        .HasDatabaseName("ix_sync_changes_changed_at");
+
+                    b.HasIndex("ScopeType", "ScopeId", "Cursor")
+                        .HasDatabaseName("ix_sync_changes_scope_type_scope_id_cursor");
+
+                    b.ToTable("sync_changes", "wcal", t =>
+                        {
+                            t.HasCheckConstraint("ck_sync_changes_operation", "operation IN ('UPSERT','DELETE')");
+
+                            t.HasCheckConstraint("ck_sync_changes_scope", "scope_type IN ('USER','CALENDAR')");
+                        });
+                });
+
             modelBuilder.Entity("WCalendar.Infrastructure.Persistence.SyncMutation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -560,6 +620,33 @@ namespace WCalendar.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_sync_mutations_user_id_client_mutation_id");
 
                     b.ToTable("sync_mutations", "wcal");
+                });
+
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.SyncState", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("LastPurgeAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_purge_at");
+
+                    b.Property<long>("PurgedThroughCursor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purged_through_cursor");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sync_state");
+
+                    b.ToTable("sync_state", "wcal");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            PurgedThroughCursor = 0L
+                        });
                 });
 
             modelBuilder.Entity("WCalendar.Infrastructure.Persistence.TaskItem", b =>

@@ -120,11 +120,10 @@ public sealed class AuthTests(DatabaseFixture database)
     {
         using var user = await TestUser.RegisterAsync(Factory);
         using var client = Factory.CreateClient();
-        var before = Factory.Emails.Sent.Count;
-
         using var unknown = await client.PostAsJsonAsync("/api/v1/auth/password/forgot", new { email = "nobody@example.test" });
         Assert.Equal(HttpStatusCode.Accepted, unknown.StatusCode);
-        Assert.Equal(before, Factory.Emails.Sent.Count);
+        // Other tests send emails in parallel: look only at this address.
+        Assert.DoesNotContain(Factory.Emails.Sent, m => m.To == "nobody@example.test");
 
         using var forgot = await client.PostAsJsonAsync("/api/v1/auth/password/forgot", new { email = user.Email });
         Assert.Equal(HttpStatusCode.Accepted, forgot.StatusCode);

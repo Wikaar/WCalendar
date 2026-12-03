@@ -35,10 +35,39 @@ public sealed class Idempotency(WCalendarDbContext db, IOptions<JsonOptions> jso
         Func<Task<MutationResult>> action)
     {
         ArgumentNullException.ThrowIfNull(http);
-        ArgumentNullException.ThrowIfNull(action);
         var key = ReadKey(http);
-        var ct = http.RequestAborted;
+        var (status, body) = await ExecuteAsync(userId, key, entityType, operation, action, http.RequestAborted).ConfigureAwait(false);
+        return ToResult(status, body);
+    }
 
+    /// <summary>
+    /// Runs <paramref name="action"/> once per (<paramref name="userId"/>, <paramref name="key"/>)
+    /// and returns its status and JSON body, or the stored ones on a repeat (<c>Replayed</c>).
+    /// Exceptions roll the transaction back and are rethrown; the caller clears the change tracker
+    /// if it goes on using the context.
+    /// </summary>
+    public async Task<(int Status, string? Body)> ExecuteAsync(
+        Guid userId,
+        Guid key,
+        string entityType,
+        string operation,
+        Func<Task<MutationResult>> action,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        var (status, body, _) = await ExecuteWithReplayAsync(userId, key, entityType, operation, action, ct).ConfigureAwait(false);
+        return (status, body);
+    }
+
+    public async Task<(int Status, string? Body, bool Replayed)> ExecuteWithReplayAsync(
+        Guid userId,
+        Guid key,
+        string entityType,
+        string operation,
+        Func<Task<MutationResult>> action,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(action);
         var stored = await FindAsync(userId, key, ct).ConfigureAwait(false);
         if (stored != null)
         {
@@ -80,13 +109,13 @@ public sealed class Idempotency(WCalendarDbContext db, IOptions<JsonOptions> jso
             throw;
         }
 
-        return ToResult(result.Status, body);
+        return (result.Status, body, false);
     }
 
     private Task<SyncMutation?> FindAsync(Guid userId, Guid key, CancellationToken ct) =>
         db.SyncMutations.AsNoTracking().FirstOrDefaultAsync(m => m.UserId == userId && m.ClientMutationId == key, ct);
 
-    private static IResult Replay(SyncMutation stored, string entityType, string operation)
+    private static (int, string?, bool) Replay(SyncMutation stored, string entityType, string operation)
     {
         if (stored.EntityType != entityType || stored.Operation != operation)
         {
@@ -94,7 +123,7 @@ public sealed class Idempotency(WCalendarDbContext db, IOptions<JsonOptions> jso
                 "This Idempotency-Key was already used for a different request.");
         }
 
-        return ToResult(stored.ResultStatus, stored.ResultJson);
+        return (stored.ResultStatus, stored.ResultJson, true);
     }
 
     private static IResult ToResult(int status, string? body) =>

@@ -135,7 +135,7 @@ public sealed class TaskService(WCalendarDbContext db, Access access, EventServi
         await db.Tasks.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId && t.DeletedAt == null, ct).ConfigureAwait(false)
             ?? throw ApiException.NotFound();
 
-    private async Task ApplyAsync(TaskItem t, Patch body, Guid userId, bool isNew, CancellationToken ct)
+    internal async Task ApplyAsync(TaskItem t, Patch body, Guid userId, bool isNew, CancellationToken ct)
     {
         if (isNew || body.Has("title"))
         {
