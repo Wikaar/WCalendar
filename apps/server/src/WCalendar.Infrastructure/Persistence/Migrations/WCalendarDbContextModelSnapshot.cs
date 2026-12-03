@@ -251,6 +251,71 @@ namespace WCalendar.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.CalendarInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<Guid>("CalendarId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("calendar_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DeclinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("declined_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("InvitedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invited_by_user_id");
+
+                    b.Property<string>("InvitedEmail")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("invited_email");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("role");
+
+                    b.HasKey("Id")
+                        .HasName("pk_calendar_invitations");
+
+                    b.HasIndex("CalendarId")
+                        .HasDatabaseName("ix_calendar_invitations_calendar_id");
+
+                    b.HasIndex("InvitedByUserId")
+                        .HasDatabaseName("ix_calendar_invitations_invited_by_user_id");
+
+                    b.HasIndex("InvitedEmail")
+                        .HasDatabaseName("ix_calendar_invitations_invited_email");
+
+                    b.ToTable("calendar_invitations", "wcal", t =>
+                        {
+                            t.HasCheckConstraint("ck_calendar_invitations_role", "role IN ('EDITOR','VIEWER')");
+                        });
+                });
+
             modelBuilder.Entity("WCalendar.Infrastructure.Persistence.CalendarMember", b =>
                 {
                     b.Property<Guid>("Id")
@@ -414,6 +479,162 @@ namespace WCalendar.Infrastructure.Persistence.Migrations
                         .HasFilter("deleted_at IS NULL");
 
                     b.ToTable("event_exclusions", "wcal");
+                });
+
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.GoogleConnection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccessToken")
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)")
+                        .HasColumnName("access_token");
+
+                    b.Property<DateTime?>("AccessTokenExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("access_token_expires_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("StateHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_google_connections");
+
+                    b.HasIndex("StateHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_google_connections_state_hash");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_google_connections_user_id");
+
+                    b.ToTable("google_connections", "wcal");
+                });
+
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.ImportJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("SourceCalendarName")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("source_calendar_name");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SummaryJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("summary_json");
+
+                    b.Property<Guid>("TargetCalendarId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_calendar_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_import_jobs");
+
+                    b.HasIndex("TargetCalendarId")
+                        .HasDatabaseName("ix_import_jobs_target_calendar_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_import_jobs_user_id");
+
+                    b.ToTable("import_jobs", "wcal", t =>
+                        {
+                            t.HasCheckConstraint("ck_import_jobs_provider", "provider IN ('ICS','GOOGLE')");
+
+                            t.HasCheckConstraint("ck_import_jobs_status", "status IN ('PREVIEW','RUNNING','COMPLETED','FAILED')");
+                        });
+                });
+
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.ImportedEventSource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("event_id");
+
+                    b.Property<Guid>("ImportJobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("import_job_id");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("ProviderCalendarId")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("provider_calendar_id");
+
+                    b.Property<string>("ProviderEventId")
+                        .IsRequired()
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)")
+                        .HasColumnName("provider_event_id");
+
+                    b.Property<Guid>("TargetCalendarId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_calendar_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_imported_event_sources");
+
+                    b.HasIndex("EventId")
+                        .HasDatabaseName("ix_imported_event_sources_event_id");
+
+                    b.HasIndex("ImportJobId")
+                        .HasDatabaseName("ix_imported_event_sources_import_job_id");
+
+                    b.HasIndex("Provider", "ProviderCalendarId", "ProviderEventId", "TargetCalendarId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_imported_event_sources_provider_provider_calendar_id_provider_event_id_target_calendar_id");
+
+                    b.ToTable("imported_event_sources", "wcal");
                 });
 
             modelBuilder.Entity("WCalendar.Infrastructure.Persistence.RefreshSession", b =>
@@ -875,6 +1096,23 @@ namespace WCalendar.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_events_events_series_event_id");
                 });
 
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.CalendarInvitation", b =>
+                {
+                    b.HasOne("WCalendar.Infrastructure.Persistence.Calendar", null)
+                        .WithMany()
+                        .HasForeignKey("CalendarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_calendar_invitations_calendars_calendar_id");
+
+                    b.HasOne("WCalendar.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_calendar_invitations_users_invited_by_user_id");
+                });
+
             modelBuilder.Entity("WCalendar.Infrastructure.Persistence.CalendarMember", b =>
                 {
                     b.HasOne("WCalendar.Infrastructure.Persistence.Calendar", null)
@@ -910,6 +1148,50 @@ namespace WCalendar.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_event_exclusions_events_series_event_id");
+                });
+
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.GoogleConnection", b =>
+                {
+                    b.HasOne("WCalendar.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_google_connections_users_user_id");
+                });
+
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.ImportJob", b =>
+                {
+                    b.HasOne("WCalendar.Infrastructure.Persistence.Calendar", null)
+                        .WithMany()
+                        .HasForeignKey("TargetCalendarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_import_jobs_calendars_target_calendar_id");
+
+                    b.HasOne("WCalendar.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_import_jobs_users_user_id");
+                });
+
+            modelBuilder.Entity("WCalendar.Infrastructure.Persistence.ImportedEventSource", b =>
+                {
+                    b.HasOne("WCalendar.Infrastructure.Persistence.CalendarEvent", null)
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_imported_event_sources_events_event_id");
+
+                    b.HasOne("WCalendar.Infrastructure.Persistence.ImportJob", null)
+                        .WithMany()
+                        .HasForeignKey("ImportJobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_imported_event_sources_import_jobs_import_job_id");
                 });
 
             modelBuilder.Entity("WCalendar.Infrastructure.Persistence.RefreshSession", b =>

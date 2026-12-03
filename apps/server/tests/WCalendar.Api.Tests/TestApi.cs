@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using WCalendar.Infrastructure.Persistence;
@@ -71,9 +72,9 @@ public sealed class DatabaseFixture : IAsyncLifetime
 /// <summary>An HTTP client signed in as one fresh user.</summary>
 public sealed class TestUser : IDisposable
 {
-    private readonly ApiFactory factory;
+    private readonly WebApplicationFactory<Program> factory;
 
-    private TestUser(ApiFactory factory, HttpClient client, string email, string password, JsonNode auth)
+    private TestUser(WebApplicationFactory<Program> factory, HttpClient client, string email, string password, JsonNode auth)
     {
         this.factory = factory;
         Client = client;
@@ -89,7 +90,7 @@ public sealed class TestUser : IDisposable
     public Guid Id => Guid.Parse(Auth["user"]!["id"]!.GetValue<string>());
     public string RefreshToken => Auth["refreshToken"]!.GetValue<string>();
 
-    public static async Task<TestUser> RegisterAsync(ApiFactory factory, string name = "Тест")
+    public static async Task<TestUser> RegisterAsync(WebApplicationFactory<Program> factory, string name = "Тест")
     {
         ArgumentNullException.ThrowIfNull(factory);
         var client = factory.CreateClient();
@@ -167,6 +168,15 @@ public sealed class TestUser : IDisposable
                 UpdatedAt = now,
                 Version = 1,
             });
+            return db.SaveChanges();
+        });
+
+    /// <summary>Marks the email verified (as following the emailed link would).</summary>
+    public void Verify() =>
+        Db(db =>
+        {
+            var user = db.Users.First(u => u.Id == Id);
+            user.EmailVerifiedAt = DateTime.UtcNow;
             return db.SaveChanges();
         });
 
