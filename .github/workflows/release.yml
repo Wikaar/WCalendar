@@ -1,7 +1,8 @@
 name: Release
 
-# Publishes a GitHub Release with the Android APK, the Windows installer and
-# the web build (served by infra/Caddyfile).
+# Publishes a GitHub Release with the Android APK, the Windows installer,
+# the web build (served by infra/Caddyfile) and the server bundle, and pushes
+# the API image to ghcr.io/<owner>/wcalendar-api:<version>.
 # Two ways to start it (see docs/RELEASING.md):
 #   1. Push an annotated tag `vMAJOR.MINOR.PATCH`; the tag message becomes the
 #      release notes shown in the app ("Что нового").
@@ -176,10 +177,52 @@ jobs:
           path: ${{ runner.temp }}/out/*.zip
           if-no-files-found: error
 
+  server:
+    name: Server image and bundle
+    runs-on: ubuntu-latest
+    needs: meta
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and push ghcr.io image
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/wcalendar-api"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$image:$VERSION" -t "$image:latest" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.version=$VERSION" apps/server
+          docker push "$image:$VERSION"
+          docker push "$image:latest"
+      - name: Package the server bundle (compose, Caddy, backups)
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/wcalendar-server-$VERSION"
+          cp infra/docker-compose.yml infra/Caddyfile infra/.env.example \
+            infra/backup.sh infra/restore.sh "$RUNNER_TEMP/out/wcalendar-server-$VERSION/"
+          cp docs/SERVER_SETUP.md "$RUNNER_TEMP/out/wcalendar-server-$VERSION/README.md"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/wcalendar-api:$VERSION"
+          sed -i "s|^# WCALENDAR_API_IMAGE=.*|WCALENDAR_API_IMAGE=$image|" \
+            "$RUNNER_TEMP/out/wcalendar-server-$VERSION/.env.example"
+          # The bundle has no sources: the API always comes from the published image.
+          sed -i '/^    build:$/,/^      context: .*$/d' "$RUNNER_TEMP/out/wcalendar-server-$VERSION/docker-compose.yml"
+          grep -q 'context:' "$RUNNER_TEMP/out/wcalendar-server-$VERSION/docker-compose.yml" && exit 1
+          tar -C "$RUNNER_TEMP/out" -czf "$RUNNER_TEMP/out/wcalendar-server-$VERSION.tar.gz" "wcalendar-server-$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server
+          path: ${{ runner.temp }}/out/*.tar.gz
+          if-no-files-found: error
+
   publish:
     name: Publish release
     runs-on: ubuntu-latest
-    needs: [meta, android, windows, web]
+    needs: [meta, android, windows, web, server]
     permissions:
       contents: write
     steps:

@@ -18,6 +18,12 @@
    cd infra && rm -rf web && mkdir web && unzip -q /путь/к/wcalendar-web-X.Y.Z.zip -d web
    ```
 
+6. Сервер: релиз публикует образ API `ghcr.io/<owner>/wcalendar-api:X.Y.Z` (и `latest`) и
+   прикладывает `wcalendar-server-X.Y.Z.tar.gz` — compose, Caddyfile, `.env.example`, скрипты
+   бэкапа и `docs/SERVER_SETUP.md`. Установка и обновление сервера — в `docs/SERVER_SETUP.md`.
+   Один раз после первого выпуска сделайте пакет `wcalendar-api` публичным (GitHub →
+   Packages → wcalendar-api → Package settings → Change visibility → Public).
+
 Репозиторий должен быть публичным: приложение скачивает релизы без авторизации.
 Сборки для разработки (без `--dart-define=WCAL_UPDATE_REPO=...`) обновления не проверяют.
 

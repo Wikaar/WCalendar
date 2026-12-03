@@ -58,6 +58,12 @@ jobs:
         run: |
           cp .env.example .env
           docker compose --profile proxy config -q
+      - name: Backup and restore round trip
+        working-directory: infra
+        run: |
+          sed -i 's/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci-only-password-123/; s/^JWT_SIGNING_KEY=.*/JWT_SIGNING_KEY=ci-only-signing-key-0123456789-abcdefghijklmnop/; s#^PUBLIC_BASE_URL=.*#PUBLIC_BASE_URL=http://localhost#' .env
+          docker tag wcalendar-api:ci wcalendar-api:local
+          ./test-backup-restore.sh
 
   client:
     name: Client (format, analyze, test, web build)

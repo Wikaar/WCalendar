@@ -15,7 +15,7 @@
 - `surfaceMuted`: `#202D47`
 - `textPrimary`: `#F4F7FF`
 - `textSecondary`: `#AAB6CC`
-- `textMuted`: `#71809B`
+- `textMuted`: `#8A98B1`
 - `border`: `#2B3A58`
 - `primary`: `#7047E8`
 - `primaryHover`: `#805CF0`
@@ -28,7 +28,7 @@
 - `surfaceMuted`: `#EAF0FA`
 - `textPrimary`: `#172033`
 - `textSecondary`: `#526078`
-- `textMuted`: `#738099`
+- `textMuted`: `#5F6B84`
 - `border`: `#DCE3EF`
 - `primary`: `#6540D8`
 - `primaryHover`: `#5633C6`

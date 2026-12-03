@@ -103,6 +103,9 @@ Sync is row-level: the client creates ids (UUID) for new rows and sends each cha
   Deleting a deleted row is `applied`. A task linked to a calendar the user cannot see is stored without the link. Deleting a category through sync only deletes the category (events keep their copied category name and colour).
 - `WS /api/v1/realtime?access_token=<jwt>` (browsers cannot set headers on WebSockets). Server messages: `{ "type":"hello", "cursor":12345 }` on connect, `{ "type":"entity.changed", "cursor":12346, "entityType":"event", "entityId":"..." }` for changes the user can see. The client sends `ping` and gets `pong`. Messages are hints only; the client fetches data through `/sync/changes`.
 
+## Limits
+`429 Too Many Requests` with `Retry-After`: sign-in, registration, password reset and the Google callback per IP; every signed-in request per user; invitation emails per user (D16).
+
 ## Error format
 ```json
 {

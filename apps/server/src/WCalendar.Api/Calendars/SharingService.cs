@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WCalendar.Api.Auth;
 using WCalendar.Api.Common;
+using WCalendar.Api.Security;
 using WCalendar.Infrastructure.Email;
 using WCalendar.Infrastructure.Persistence;
 
@@ -389,7 +390,8 @@ public static class SharingEndpoints
             TypedResults.Ok(await svc.PendingForCalendarAsync(user.UserId(), calendarId, ct).ConfigureAwait(false)));
 
         calendars.MapPost("/invitations", async (Guid calendarId, JsonElement body, ClaimsPrincipal user, SharingService svc, CancellationToken ct) =>
-            TypedResults.Created((string?)null, await svc.InviteAsync(user.UserId(), calendarId, body, ct).ConfigureAwait(false)));
+            TypedResults.Created((string?)null, await svc.InviteAsync(user.UserId(), calendarId, body, ct).ConfigureAwait(false)))
+            .RequireRateLimiting(RateLimits.Invitations);
 
         calendars.MapDelete("/invitations/{invitationId:guid}", async (Guid calendarId, Guid invitationId,
             ClaimsPrincipal user, SharingService svc, CancellationToken ct) =>
