@@ -1,0 +1,42 @@
+# WCalendar — Delivery Roadmap
+
+Phase numbers here are the same as in `prompts/CODEX_MASTER_PROMPT.md`, which holds the detailed task list for each phase. (v1.0 of this file used a different numbering; it was aligned in v1.1.)
+
+## Phase 0 — Repository audit and scaffold
+- Monorepo layout (`apps/client`, `apps/server`, `infra`, `docs`), lint/format/test commands, CI.
+- Flutter app targets: Android, Windows, Web — minimal shell compiles on each.
+- Backend skeleton, PostgreSQL migration framework, health endpoints, Docker Compose.
+
+## Phase 1 — Design system and app shell
+- Light/dark/system themes from `design/tokens.json`, bundled Inter font.
+- Reusable components, responsive desktop/mobile shells, routing.
+- Localization (Russian first; German and English ready).
+- Golden tests for key components.
+
+## Phase 2 — Local calendar experience
+- SQLite/Drift schema and repositories.
+- Day/week/month/year UI, overlap layout, snapping, current-time indicator.
+- Calendar, category and event CRUD; event editor and details.
+- Drag/resize on desktop; long-press drag on Android.
+- Tasks and local reminders.
+
+## Phase 3 — Backend and identity
+- Registration, email verification, login, refresh sessions, password reset.
+- PostgreSQL entities and migrations; calendar/category/event/task API.
+- Owner/Editor/Viewer authorization tests.
+
+## Phase 4 — Offline-first sync
+- Outbox, idempotent mutations, cursor delta sync with USER/CALENDAR scopes.
+- WebSocket invalidation.
+- Conflict detection and resolution UI.
+
+## Phase 5 — Family, imports, widgets
+- Shared calendar invitations, roles, membership management.
+- ICS import/export; Google Calendar one-time import.
+- Android agenda/month widgets.
+
+## Phase 6 — Release hardening
+- DST and recurrence edge cases.
+- Accessibility, performance, localization.
+- Security review, rate limits, backup/restore test.
+- Android signing, Windows packaging, Web deployment docs.

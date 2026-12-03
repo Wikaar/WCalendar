@@ -1,0 +1,83 @@
+# WCalendar self-hosted stack.
+#   cp .env.example .env    # then set the secrets
+#   docker compose up -d --build                  # API + PostgreSQL, API on 127.0.0.1:8080
+#   docker compose --profile proxy up -d --build  # plus Caddy with automatic HTTPS
+#
+# Background jobs (reminders, invitations, imports) run inside the api process in the MVP;
+# there is no separate worker container (see docs/ARCHITECTURE.md §7).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wcalendar}
+      POSTGRES_USER: ${POSTGRES_USER:-wcalendar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - wcalendar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [wcalendar]
+
+  api:
+    # Builds from source by default. Set WCALENDAR_API_IMAGE to use a published image instead.
+    image: ${WCALENDAR_API_IMAGE:-wcalendar-api:local}
+    build:
+      context: ../apps/server
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-wcalendar};Username=${POSTGRES_USER:-wcalendar};Password=${POSTGRES_PASSWORD}
+      Database__MigrateOnStartup: ${MIGRATE_ON_STARTUP:-true}
+      Jwt__Issuer: ${JWT_ISSUER:-wcalendar}
+      Jwt__Audience: ${JWT_AUDIENCE:-wcalendar-clients}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      PublicBaseUrl: ${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL in .env}
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "dotnet", "WCalendar.Api.dll", "--healthcheck"]
+      interval: 15s
+      timeout: 6s
+      start_period: 20s
+      retries: 3
+    ports:
+      # Loopback only. Expose publicly through the Caddy profile (HTTPS), not directly.
+      - "127.0.0.1:${API_LOCAL_PORT:-8080}:8080"
+    networks: [wcalendar]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["proxy"]
+    environment:
+      WCALENDAR_DOMAIN: ${WCALENDAR_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [wcalendar]
+
+volumes:
+  wcalendar_pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  wcalendar:
+    driver: bridge

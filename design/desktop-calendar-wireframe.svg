@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect width="1440" height="900" fill="#0E1424"/>
+<rect x="24" y="24" width="1392" height="852" rx="22" fill="#151F33" stroke="#2B3A58"/>
+<rect x="24" y="24" width="250" height="852" rx="22" fill="#111A2D"/>
+<text x="54" y="78" fill="#F4F7FF" font-family="Inter,Arial" font-size="28" font-weight="700">WCalendar</text>
+<rect x="48" y="112" width="202" height="48" rx="10" fill="#7047E8"/><text x="76" y="143" fill="white" font-family="Inter,Arial" font-size="18">＋  Создать событие</text>
+<g fill="#AAB6CC" font-family="Inter,Arial" font-size="17">
+<text x="58" y="210">Сегодня</text><text x="58" y="260">Календарь</text><text x="58" y="310">Задачи</text><text x="58" y="360">Напоминания</text><text x="58" y="410">Общие календари</text>
+</g>
+<text x="58" y="480" fill="#F4F7FF" font-family="Inter,Arial" font-size="17" font-weight="700">Мои календари</text>
+<g font-family="Inter,Arial" font-size="16"><circle cx="66" cy="520" r="7" fill="#2878F0"/><text x="84" y="526" fill="#AAB6CC">Работа</text><circle cx="66" cy="558" r="7" fill="#20A66A"/><text x="84" y="564" fill="#AAB6CC">Личное</text><circle cx="66" cy="596" r="7" fill="#8A55E8"/><text x="84" y="602" fill="#AAB6CC">Семья</text></g>
+<text x="310" y="78" fill="#F4F7FF" font-family="Inter,Arial" font-size="26" font-weight="700">Среда, 16 декабря 2026</text>
+<g font-family="Inter,Arial" font-size="16" fill="#AAB6CC"><text x="1110" y="78">День   Неделя   Месяц   Год</text></g>
+<rect x="310" y="112" width="1080" height="720" rx="14" fill="#101A2D" stroke="#2B3A58"/>
+<g stroke="#2B3A58" stroke-width="1"><path d="M370 160H1370M370 220H1370M370 280H1370M370 340H1370M370 400H1370M370 460H1370M370 520H1370M370 580H1370M370 640H1370M370 700H1370M370 760H1370"/></g>
+<g fill="#AAB6CC" font-family="Inter,Arial" font-size="14"><text x="324" y="165">08:00</text><text x="324" y="225">09:00</text><text x="324" y="285">10:00</text><text x="324" y="345">11:00</text><text x="324" y="405">12:00</text><text x="324" y="465">13:00</text><text x="324" y="525">14:00</text><text x="324" y="585">15:00</text><text x="324" y="645">16:00</text><text x="324" y="705">17:00</text><text x="324" y="765">18:00</text></g>
+<rect x="395" y="174" width="520" height="48" rx="9" fill="#7047E8" fill-opacity=".25" stroke="#8A65F2"/><rect x="395" y="174" width="6" height="48" rx="3" fill="#8A55E8"/><text x="415" y="202" fill="#F4F7FF" font-family="Inter,Arial" font-size="17">Тренировка · 08:15–09:00</text>
+<rect x="395" y="292" width="720" height="92" rx="9" fill="#2878F0" fill-opacity=".22" stroke="#2878F0"/><rect x="395" y="292" width="6" height="92" rx="3" fill="#2878F0"/><text x="415" y="326" fill="#F4F7FF" font-family="Inter,Arial" font-size="18">Работа над проектом</text><text x="415" y="352" fill="#AAB6CC" font-family="Inter,Arial" font-size="14">10:00–11:30</text>
+<rect x="395" y="474" width="430" height="52" rx="9" fill="#20A66A" fill-opacity=".22" stroke="#20A66A"/><rect x="395" y="474" width="6" height="52" rx="3" fill="#20A66A"/><text x="415" y="506" fill="#F4F7FF" font-family="Inter,Arial" font-size="17">Обед · 13:00–13:45</text>
+<rect x="395" y="536" width="620" height="58" rx="9" fill="#E58A19" fill-opacity=".2" stroke="#E58A19"/><rect x="395" y="536" width="6" height="58" rx="3" fill="#E58A19"/><text x="415" y="571" fill="#F4F7FF" font-family="Inter,Arial" font-size="17">Встреча · 14:00–15:00</text>
+<line x1="310" y1="435" x2="1390" y2="435" stroke="#E4475D" stroke-width="2"/><rect x="310" y="421" width="55" height="26" rx="13" fill="#E4475D"/><text x="319" y="439" fill="white" font-family="Inter,Arial" font-size="12">12:30</text>
+</svg>

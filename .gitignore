@@ -1,0 +1,15 @@
+# Secrets
+.env
+*.env
+!*.env.example
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+
+# Editors / OS
+.vs/
+.idea/
+.DS_Store
