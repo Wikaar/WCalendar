@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_controller.dart';
+import 'features/sync/application/account_controller.dart';
 import 'l10n/generated/app_localizations.dart';
 
 /// Root widget.
@@ -20,6 +21,8 @@ class WCalendarApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    // Starts syncing at launch when an account is signed in.
+    ref.watch(accountControllerProvider.select((s) => s.session != null));
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: router,

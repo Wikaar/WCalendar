@@ -7,11 +7,11 @@ import '../../../core/widgets/components.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../reminders/presentation/reminders_page.dart';
+import '../../sync/presentation/account_section.dart';
 import '../../updates/presentation/updates_section.dart';
 import 'calendar_sections.dart';
 
-/// Settings (docs/UX_SPEC.md S12). Account, language, sync and data export
-/// follow with the server (Phase 3+).
+/// Settings (docs/UX_SPEC.md S12).
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -30,6 +30,8 @@ class SettingsPage extends StatelessWidget {
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  AccountSection(),
+                  Divider(),
                   _AppearanceSection(),
                   Divider(),
                   CalendarPreferencesSection(),

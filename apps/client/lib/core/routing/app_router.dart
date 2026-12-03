@@ -6,6 +6,7 @@ import '../../features/placeholders/placeholder_pages.dart';
 import '../../features/reminders/presentation/reminders_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/shell/app_shell.dart';
+import '../../features/sync/presentation/email_link_pages.dart';
 import '../../features/tasks/presentation/tasks_page.dart';
 
 abstract final class AppRoutes {
@@ -14,6 +15,10 @@ abstract final class AppRoutes {
   static const reminders = '/reminders';
   static const shared = '/shared';
   static const settings = '/settings';
+
+  /// Email links (`{PublicBaseUrl}/verify-email?token=…`).
+  static const verifyEmail = '/verify-email';
+  static const resetPassword = '/reset-password';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -23,6 +28,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.calendar,
     routes: [
+      route(
+        AppRoutes.verifyEmail,
+        (_, state) =>
+            VerifyEmailPage(token: state.uri.queryParameters['token']),
+      ),
+      route(
+        AppRoutes.resetPassword,
+        (_, state) =>
+            ResetPasswordPage(token: state.uri.queryParameters['token']),
+      ),
       // Branch order must match ShellSection.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

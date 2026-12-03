@@ -85,12 +85,17 @@ Response adds: `id`, `version`, `seriesEventId`, `originalInstanceKey`, `categor
 - `GET /calendars/{id}/export.ics?from=&to=`
 
 ## Sync
-- `GET /sync/changes?afterCursor=&limit=` — returns `{ changes: [...entities with operation], nextCursor, hasMore }` for the user's USER scope and every calendar the user is a member of (see `DATA_MODEL.md` → SyncChange). Returns `410 CURSOR_EXPIRED` if the cursor is older than tombstone retention; client then performs a full resync.
-- `GET /sync/calendars/{id}/snapshot?pageToken=` — paged full contents of one calendar; used after gaining access to a shared calendar and for full resync.
-- `POST /sync/mutations` batch of queued mutations `{ mutations: [{ clientMutationId, entityType, entityId, operation, baseVersion?, scope?, instanceKey?, payload }] }`. Each mutation gets its own result (`applied`, `duplicate`, `conflict`, `forbidden`, `invalid`); one failure does not abort the batch.
-- `WS /api/v1/realtime` authenticated connection; server sends invalidation messages:
-  `{ "type":"entity.changed", "cursor":12345, "entityType":"event", "entityId":"..." }`
-- WebSocket messages are hints; client fetches canonical data through REST.
+Sync is row-level: the client creates ids (UUID) for new rows and sends each changed row with its current fields. Entity types: `calendar`, `calendarMember` (read-only through sync), `category`, `event`, `exclusion`, `task`. Deleted rows stay as tombstones `{ "id", "version", "deletedAt", "deleted": true }`.
+
+- `GET /sync/changes?afterCursor=&limit=` → `{ changes: [{ cursor, entityType, entityId, operation: "UPSERT"|"DELETE", entity }], nextCursor, hasMore }` for the user's USER scope (categories, tasks, own memberships) and every calendar the user is a member of. One entry per entity with its current state; `entity` is null for DELETE, except for `calendarMember`, which carries the membership so the client knows which calendar it lost. `410 CURSOR_EXPIRED` when `afterCursor` is older than retention (`Sync:RetentionDays`, 90): the client downloads a snapshot.
+- `GET /sync/snapshot?pageToken=&limit=` → `{ items: [{ entityType, entity }], cursor, nextPageToken }`: every live row the user can see, at most 500 per page. Continue from `cursor` with `/sync/changes` after the last page.
+- `GET /sync/calendars/{id}/snapshot?pageToken=&limit=` — the same for one calendar (after gaining access to it).
+- `POST /sync/mutations` `{ mutations: [{ clientMutationId, entityType, entityId, operation: "CREATE"|"UPDATE"|"DELETE", baseVersion?, payload? }] }`, at most 100 per batch. Each mutation runs in its own transaction and gets its own result `{ clientMutationId, entityId, status, entity?, current?, error? }`:
+  - `applied` — `entity` is the new state (a tombstone after DELETE); `duplicate` — this `clientMutationId` was applied before, the stored result is returned;
+  - `conflict` — `current` is the server state: `baseVersion` is old, the row was deleted (tombstone), a CREATE id already exists, or the exclusion/override for that instance already exists;
+  - `forbidden` (role too low, or someone else's PRIVATE event), `notFound`, `invalid` (with `error.code` and `error.errors`).
+  Deleting a deleted row is `applied`. A task linked to a calendar the user cannot see is stored without the link. Deleting a category through sync only deletes the category (events keep their copied category name and colour).
+- `WS /api/v1/realtime?access_token=<jwt>` (browsers cannot set headers on WebSockets). Server messages: `{ "type":"hello", "cursor":12345 }` on connect, `{ "type":"entity.changed", "cursor":12346, "entityType":"event", "entityId":"..." }` for changes the user can see. The client sends `ping` and gets `pong`. Messages are hints only; the client fetches data through `/sync/changes`.
 
 ## Error format
 ```json

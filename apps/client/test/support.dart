@@ -16,6 +16,7 @@ import 'package:wcalendar/data/db/seed.dart';
 import 'package:wcalendar/data/providers.dart';
 import 'package:wcalendar/features/reminders/application/notifications.dart';
 import 'package:wcalendar/features/reminders/platform/notification_service.dart';
+import 'package:wcalendar/features/sync/application/account_controller.dart';
 
 /// Fixed "now" for deterministic tests: Thursday, 3 December 2026, 10:00.
 final testNow = DateTime.utc(2026, 12, 3, 10);
@@ -80,6 +81,7 @@ Future<AppDatabase> pumpApp(
         clockProvider.overrideWithValue(() => testNow),
         databaseProvider.overrideWithValue(db),
         notificationServiceProvider.overrideWithValue(notifications),
+        realtimeConnectorProvider.overrideWithValue(null),
         ...overrides,
       ],
       child: const WCalendarApp(),
