@@ -20,7 +20,7 @@ Phase numbers here are the same as in `prompts/CODEX_MASTER_PROMPT.md`, which ho
 - Drag/resize on desktop; long-press drag on Android.
 - Tasks and local reminders.
 
-## Phase 3 — Backend and identity
+## Phase 3 — Backend and identity (done)
 - Registration, email verification, login, refresh sessions, password reset.
 - PostgreSQL entities and migrations; calendar/category/event/task API.
 - Owner/Editor/Viewer authorization tests.
