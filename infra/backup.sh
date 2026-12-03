@@ -7,10 +7,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# shellcheck disable=SC1091
-[ -f .env ] && set -a && . ./.env && set +a
-DB="${POSTGRES_DB:-wcalendar}"
-USER_NAME="${POSTGRES_USER:-wcalendar}"
+# Reads one variable from .env without executing it (values may contain <, >, spaces).
+env_value() { [ -f .env ] && grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' || true; }
+DB="$(env_value POSTGRES_DB)"; DB="${DB:-wcalendar}"
+USER_NAME="$(env_value POSTGRES_USER)"; USER_NAME="${USER_NAME:-wcalendar}"
 DIR="${BACKUP_DIR:-backups}"
 KEEP="${BACKUP_KEEP:-14}"
 

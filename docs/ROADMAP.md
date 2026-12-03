@@ -36,8 +36,8 @@ Phase numbers here are the same as in `prompts/CODEX_MASTER_PROMPT.md`, which ho
 - ICS import/export (on the device); Google Calendar one-time import (through the server).
 - Android agenda/month widgets.
 
-## Phase 6 — Release hardening
-- DST and recurrence edge cases.
-- Accessibility, performance, localization.
-- Security review, rate limits, backup/restore test.
-- Android signing, Windows packaging, Web deployment docs.
+## Phase 6 — Release hardening (done, v0.6.0)
+- DST and recurrence edge cases, the same cases on client and server.
+- Accessibility guideline tests, keyboard navigation, dense-calendar performance budgets.
+- Security review: rate limits, security headers, tokens in the platform keystore; backup/restore round trip in CI.
+- Android signing, Windows installer, Web build, server image on ghcr.io and server bundle in every release; docs/SERVER_SETUP.md.

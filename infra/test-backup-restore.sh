@@ -5,9 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -f .env ] || { echo "Create a throwaway .env first (cp .env.example .env)." >&2; exit 1; }
-# shellcheck disable=SC1091
-set -a && . ./.env && set +a
-api="http://127.0.0.1:${API_LOCAL_PORT:-8080}/api/v1"
+# Reads one variable from .env without executing it (values may contain <, >, spaces).
+env_value() { [ -f .env ] && grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' || true; }
+port="$(env_value API_LOCAL_PORT)"
+api="http://127.0.0.1:${port:-8080}/api/v1"
 email="backup-$(date +%s)@example.test"
 password="backup-test-password"
 

@@ -10,10 +10,10 @@ if [ "${1:-}" = "--yes" ]; then yes=true; shift; fi
 file="${1:?Usage: ./restore.sh [--yes] backups/wcalendar-....dump}"
 [ -f "$file" ] || { echo "No such file: $file" >&2; exit 1; }
 
-# shellcheck disable=SC1091
-[ -f .env ] && set -a && . ./.env && set +a
-DB="${POSTGRES_DB:-wcalendar}"
-USER_NAME="${POSTGRES_USER:-wcalendar}"
+# Reads one variable from .env without executing it (values may contain <, >, spaces).
+env_value() { [ -f .env ] && grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' || true; }
+DB="$(env_value POSTGRES_DB)"; DB="${DB:-wcalendar}"
+USER_NAME="$(env_value POSTGRES_USER)"; USER_NAME="${USER_NAME:-wcalendar}"
 
 if ! $yes; then
   read -r -p "Replace ALL data in database '$DB' with $file? Type 'yes': " answer
