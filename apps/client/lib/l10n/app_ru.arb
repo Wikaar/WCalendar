@@ -1,0 +1,16 @@
+{
+  "@@locale": "ru",
+  "appTitle": "WCalendar",
+  "@appTitle": { "description": "Product name; not translated." },
+  "navCalendar": "Календарь",
+  "@navCalendar": { "description": "Navigation destination: calendar timeline." },
+  "navTasks": "Задачи",
+  "@navTasks": { "description": "Navigation destination: task list." },
+  "navSettings": "Настройки",
+  "@navSettings": { "description": "Navigation destination: settings." },
+  "shellPlaceholder": "Здесь появится {section}.",
+  "@shellPlaceholder": {
+    "description": "Phase 0 placeholder body for a section that is not implemented yet.",
+    "placeholders": { "section": { "type": "String" } }
+  }
+}

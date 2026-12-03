@@ -1,0 +1,11 @@
+# Caddy obtains and renews a TLS certificate for WCALENDAR_DOMAIN automatically.
+# The domain's DNS must point at this host and ports 80/443 must be reachable.
+{$WCALENDAR_DOMAIN} {
+	encode zstd gzip
+
+	# API and realtime WebSocket.
+	reverse_proxy /api/* api:8080
+
+	# The Flutter web client is served here from Phase 1 on.
+	respond / "WCalendar API is running. Web client not deployed yet." 200
+}
