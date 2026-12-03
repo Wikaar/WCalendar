@@ -1,11 +1,12 @@
 name: Release
 
 # Publishes a GitHub Release with the Android APK and the Windows installer.
-# Trigger: push an annotated tag `vMAJOR.MINOR.PATCH`. The tag message becomes
-# the release notes shown in the app ("Что нового").
-#
-#   git tag -a v0.2.0 -m "Что нового: ..."
-#   git push origin v0.2.0
+# Two ways to start it (see docs/RELEASING.md):
+#   1. Push an annotated tag `vMAJOR.MINOR.PATCH`; the tag message becomes the
+#      release notes shown in the app ("Что нового").
+#        git tag -a v0.2.0 -m "Что нового: ..."  &&  git push origin v0.2.0
+#   2. Push a branch `release/vMAJOR.MINOR.PATCH` containing
+#      docs/release-notes/vMAJOR.MINOR.PATCH.md; the workflow creates the tag.
 #
 # Required repository secrets (Settings → Secrets and variables → Actions):
 #   ANDROID_KEYSTORE_BASE64    base64 of the release keystore (.jks)
@@ -16,6 +17,7 @@ name: Release
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+    branches: ["release/v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: read
@@ -33,11 +35,17 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
       build_number: ${{ steps.v.outputs.build_number }}
     steps:
       - id: v
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          tag="${GITHUB_REF_NAME#release/}"
+          version="${tag#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Not a release version: $GITHUB_REF_NAME"; exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           # Monotonic Android versionCode: one per release run.
           echo "build_number=$(( 1000 + GITHUB_RUN_NUMBER ))" >> "$GITHUB_OUTPUT"
@@ -155,9 +163,19 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          TITLE: WCalendar ${{ needs.meta.outputs.version }}
         run: |
-          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
-          gh release create "$GITHUB_REF_NAME" dist/* \
-            --title "WCalendar ${{ needs.meta.outputs.version }}" \
-            --notes-from-tag \
-            --verify-tag
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+            gh release create "$TAG" dist/* --title "$TITLE" --notes-from-tag --verify-tag
+          else
+            notes="docs/release-notes/${TAG}.md"
+            if [ ! -f "$notes" ]; then
+              echo "::error::Missing $notes"; exit 1
+            fi
+            if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null; then
+              echo "::error::Tag ${TAG} already exists; bump the version."; exit 1
+            fi
+            gh release create "$TAG" dist/* --title "$TITLE" --notes-file "$notes" --target "$GITHUB_SHA"
+          fi
