@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -15,8 +17,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "app.wcalendar.wcalendar"
+        // Never change: Android only installs an update over an app with the same id and signing key.
+        applicationId = "io.github.wikaar.wcalendar"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +31,34 @@ android {
         versionName = flutter.versionName
     }
 
+    // Release signing. CI passes the key through environment variables
+    // (ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD); locally android/key.properties
+    // may be used. Without either, release builds fall back to the debug key and
+    // can NOT be installed over an officially released version.
+    val keyProperties = Properties().apply {
+        val file = rootProject.file("key.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
+    val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+        ?: keyProperties.getProperty("storeFile")?.let { rootProject.file(it).path }
+    val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+        ?: keyProperties.getProperty("storePassword")
+    val hasReleaseKey = keystorePath != null && keystorePassword != null
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: keyProperties.getProperty("keyAlias") ?: "wcalendar"
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: keyProperties.getProperty("keyPassword") ?: keystorePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 }
@@ -46,4 +71,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // FileProvider for installing downloaded update APKs.
+    implementation("androidx.core:core-ktx:1.13.1")
 }

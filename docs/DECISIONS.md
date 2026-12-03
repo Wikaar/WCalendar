@@ -25,3 +25,6 @@ By default Flutter web downloads CanvasKit from `www.gstatic.com`, which breaks 
 
 ## D8 — Android SDK not available in the authoring environment — Phase 0
 Android and Windows builds are verified in CI (`android` and `windows` jobs), not locally.
+
+## D9 — In-app updates from GitHub Releases — Phase 0
+Requested by the product owner. Release = tag `vX.Y.Z`; `release.yml` publishes a signed APK and an Inno Setup installer. The client checks `releases/latest` of the repository passed via `--dart-define=WCAL_UPDATE_REPO` (no hard-coded URL; dev builds have updates disabled). Downloads are verified by size and the SHA-256 digest GitHub publishes. Android installs via `ACTION_VIEW` + FileProvider (`REQUEST_INSTALL_PACKAGES`); only files from the app's own `cache/updates` may be installed. Windows installs per user (no UAC), so a silent installer replaces the running app. Automatic check on start is a user setting (default on) because it contacts GitHub — this is the one documented exception to "no third-party requests by default". Android `applicationId` is `io.github.wikaar.wcalendar` and must never change.

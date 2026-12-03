@@ -135,6 +135,12 @@ Interactions:
 - Respect calendar visibility and widget-specific calendar filters.
 - Provide light/dark/system appearance.
 
+### 5.10a In-app updates (Android, Windows)
+- Settings → Updates shows the installed version and a "Check for updates" button.
+- Optional automatic check on app start (setting, default on; it contacts GitHub).
+- If a newer release exists: show version and release notes; "Update" downloads, verifies and installs it. User data is preserved.
+- Web clients update with the server deployment. Details: `docs/RELEASING.md`.
+
 ### 5.11 Offline mode and synchronization
 - All reads come from local database first.
 - Mutations are written locally and added to an outbox.

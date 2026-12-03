@@ -84,6 +84,10 @@ docker compose --profile proxy up -d --build
 
 The API listens on loopback only; expose it publicly through the Caddy profile.
 
+## Releases and in-app updates
+
+Tag `vX.Y.Z` → `.github/workflows/release.yml` publishes the Android APK and Windows installer to GitHub Releases; installed apps offer the update from Settings. See `docs/RELEASING.md` (one-time signing-key setup required).
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every push, on pull requests and on demand:

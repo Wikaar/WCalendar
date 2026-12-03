@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/routing/app_router.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../updates/application/update_controller.dart';
 
 /// Breakpoint from docs/UX_SPEC.md §5: compact layouts use bottom navigation,
 /// medium and wide layouts use a side navigation rail.
@@ -24,10 +27,30 @@ extension on ShellSection {
 }
 
 /// Responsive Phase 0 shell. The full sidebar/timeline layout is Phase 1.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
+
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
+
+  @override
+  void initState() {
+    super.initState();
+    // One automatic check per app start, if the user allows it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = ref.read(updateControllerProvider.notifier);
+      if (controller.isSupported && ref.read(autoCheckUpdatesProvider)) {
+        controller.check();
+      }
+    });
+  }
 
   void _select(int index) => navigationShell.goBranch(
     index,
@@ -37,6 +60,24 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    ref.listen(updateControllerProvider, (previous, next) {
+      if (next is UpdateAvailable &&
+          previous is! UpdateAvailable &&
+          navigationShell.currentIndex != ShellSection.settings.index) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.updatesSnackbar(next.release.version.toString()),
+            ),
+            action: SnackBarAction(
+              label: l10n.updatesSnackbarAction,
+              onPressed: () => context.go(AppRoutes.settings),
+            ),
+            duration: const Duration(seconds: 10),
+          ),
+        );
+      }
+    });
     final compact = MediaQuery.sizeOf(context).width < compactBreakpoint;
 
     if (compact) {

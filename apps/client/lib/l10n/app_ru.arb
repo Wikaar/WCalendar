@@ -1,16 +1,144 @@
 {
   "@@locale": "ru",
   "appTitle": "WCalendar",
-  "@appTitle": { "description": "Product name; not translated." },
+  "@appTitle": {
+    "description": "Product name; not translated."
+  },
   "navCalendar": "Календарь",
-  "@navCalendar": { "description": "Navigation destination: calendar timeline." },
+  "@navCalendar": {
+    "description": "Navigation destination: calendar timeline."
+  },
   "navTasks": "Задачи",
-  "@navTasks": { "description": "Navigation destination: task list." },
+  "@navTasks": {
+    "description": "Navigation destination: task list."
+  },
   "navSettings": "Настройки",
-  "@navSettings": { "description": "Navigation destination: settings." },
+  "@navSettings": {
+    "description": "Navigation destination: settings."
+  },
   "shellPlaceholder": "Здесь появится {section}.",
   "@shellPlaceholder": {
     "description": "Phase 0 placeholder body for a section that is not implemented yet.",
-    "placeholders": { "section": { "type": "String" } }
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdatesTitle": "Обновления",
+  "@settingsUpdatesTitle": {
+    "description": "Settings section header."
+  },
+  "updatesCurrentVersion": "Установлена версия {version}",
+  "@updatesCurrentVersion": {
+    "description": "Installed app version.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesAutoCheck": "Проверять обновления при запуске",
+  "@updatesAutoCheck": {
+    "description": "Switch label."
+  },
+  "updatesAutoCheckHint": "Для проверки приложение обращается к GitHub.",
+  "@updatesAutoCheckHint": {
+    "description": "Explains the network request made by the switch."
+  },
+  "updatesCheckButton": "Проверить обновления",
+  "@updatesCheckButton": {
+    "description": "Button."
+  },
+  "updatesChecking": "Проверяем…",
+  "@updatesChecking": {
+    "description": "Status while checking."
+  },
+  "updatesUpToDate": "У вас последняя версия.",
+  "@updatesUpToDate": {
+    "description": "Status: no newer version."
+  },
+  "updatesAvailable": "Доступна версия {version}",
+  "@updatesAvailable": {
+    "description": "Status: newer version exists.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesInstallButton": "Обновить",
+  "@updatesInstallButton": {
+    "description": "Button: download and install."
+  },
+  "updatesDownloading": "Загрузка… {percent} %",
+  "@updatesDownloading": {
+    "description": "Download progress.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updatesInstalling": "Установщик запущен. Подтвердите установку, если система попросит.",
+  "@updatesInstalling": {
+    "description": "Status while installer opens."
+  },
+  "updatesNeedsPermission": "Разрешите WCalendar устанавливать приложения, затем нажмите «Продолжить».",
+  "@updatesNeedsPermission": {
+    "description": "Android install permission prompt."
+  },
+  "updatesOpenPermissionSettings": "Открыть настройки",
+  "@updatesOpenPermissionSettings": {
+    "description": "Button: open Android permission screen."
+  },
+  "updatesContinue": "Продолжить",
+  "@updatesContinue": {
+    "description": "Button: retry install after permission."
+  },
+  "updatesErrorNetwork": "Не удалось проверить обновления. Проверьте подключение к интернету.",
+  "@updatesErrorNetwork": {
+    "description": "Error."
+  },
+  "updatesErrorDownload": "Не удалось скачать обновление.",
+  "@updatesErrorDownload": {
+    "description": "Error."
+  },
+  "updatesErrorInstall": "Не удалось запустить установку.",
+  "@updatesErrorInstall": {
+    "description": "Error."
+  },
+  "updatesRetry": "Повторить",
+  "@updatesRetry": {
+    "description": "Button."
+  },
+  "updatesNoAsset": "В этой версии нет файла для вашего устройства.",
+  "@updatesNoAsset": {
+    "description": "Release has no asset for this platform."
+  },
+  "updatesWeb": "Веб-версия обновляется сама: просто обновите страницу.",
+  "@updatesWeb": {
+    "description": "Web builds."
+  },
+  "updatesDisabledBuild": "Проверка обновлений отключена в этой сборке.",
+  "@updatesDisabledBuild": {
+    "description": "Development builds without update repository."
+  },
+  "updatesWhatsNew": "Что нового",
+  "@updatesWhatsNew": {
+    "description": "Release notes heading."
+  },
+  "updatesSnackbar": "Доступна новая версия WCalendar {version}",
+  "@updatesSnackbar": {
+    "description": "Startup notification.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesSnackbarAction": "Подробнее",
+  "@updatesSnackbarAction": {
+    "description": "Startup notification action."
   }
 }

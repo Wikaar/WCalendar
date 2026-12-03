@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/settings/presentation/settings_page.dart';
 import '../../features/shell/app_shell.dart';
 
 abstract final class AppRoutes {
@@ -20,7 +21,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           for (final (path, section) in const [
             (AppRoutes.calendar, ShellSection.calendar),
             (AppRoutes.tasks, ShellSection.tasks),
-            (AppRoutes.settings, ShellSection.settings),
           ])
             StatefulShellBranch(
               routes: [
@@ -31,6 +31,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ),
               ],
             ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (context, state) => const SettingsPage(),
+              ),
+            ],
+          ),
         ],
       ),
     ],
