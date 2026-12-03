@@ -8,7 +8,9 @@ plugins {
 
 android {
     namespace = "app.wcalendar.wcalendar"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and androidx.core 1.19 need compileSdk 37+.
+    // Only the compile SDK changes; targetSdk (runtime behavior) stays Flutter's.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
