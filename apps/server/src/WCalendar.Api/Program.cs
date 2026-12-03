@@ -11,6 +11,7 @@ using WCalendar.Api.Calendars;
 using WCalendar.Api.Common;
 using WCalendar.Api.Events;
 using WCalendar.Api.Importing;
+using WCalendar.Api.Security;
 using WCalendar.Api.Sync;
 using WCalendar.Api.Tasks;
 using WCalendar.Infrastructure;
@@ -101,6 +102,7 @@ services.AddRateLimiter(o =>
             Window = TimeSpan.FromMinutes(1),
             QueueLimit = 0,
         }));
+    RateLimits.AddPolicies(o, configuration);
 });
 
 var app = builder.Build();
@@ -114,6 +116,7 @@ if (app.Configuration.GetValue("ForwardedHeaders:Enabled", defaultValue: false))
     app.UseForwardedHeaders(forwarded);
 }
 
+app.UseSecurityHeaders();
 app.UseApiErrors();
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30) });
 app.UseAuthentication();
@@ -139,7 +142,7 @@ api.MapHealthChecks("/health/ready", new HealthCheckOptions
 });
 
 api.MapAuth();
-var signedIn = api.MapGroup("").RequireAuthorization();
+var signedIn = api.MapGroup("").RequireAuthorization().RequireRateLimiting(RateLimits.Api);
 signedIn.MapCalendars();
 signedIn.MapCategories();
 signedIn.MapSharing();

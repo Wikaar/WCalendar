@@ -20,6 +20,8 @@ public sealed class ApiFactory(string connectionString, bool migrateOnStartup = 
         builder.UseSetting("Jwt:SigningKey", "test-only-signing-key-0123456789-abcdefghij");
         builder.UseSetting("PublicBaseUrl", "https://calendar.test");
         builder.UseSetting("RateLimiting:AuthPerMinute", "10000");
+        builder.UseSetting("RateLimiting:ApiPerMinute", "100000");
+        builder.UseSetting("RateLimiting:InvitationsPerHour", "100000");
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<IEmailSender>();

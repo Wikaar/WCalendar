@@ -603,7 +603,7 @@ public static class ImportEndpoints
 
         // Google redirects the browser here; the user is identified by the OAuth state.
         api.MapGet("/imports/google/callback", (string? code, string? state, string? error, GoogleImportService svc, CancellationToken ct) =>
-            svc.CallbackAsync(code, state, error, ct)).WithTags("Imports");
+            svc.CallbackAsync(code, state, error, ct)).WithTags("Imports").RequireRateLimiting(AuthEndpoints.RateLimitPolicy);
 
         var group = signedIn.MapGroup("/imports").WithTags("Imports");
 

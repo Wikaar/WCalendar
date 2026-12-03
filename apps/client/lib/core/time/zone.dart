@@ -40,17 +40,34 @@ final class ZoneConverter {
     return DateTime.utc(t.year, t.month, t.day, t.hour, t.minute, t.second);
   }
 
-  /// The instant at which the wall clock in this zone shows [wall]. Times in
-  /// a DST gap move forward; ambiguous times use the first occurrence.
-  DateTime toInstant(DateTime wall) => tz.TZDateTime(
-    location,
-    wall.year,
-    wall.month,
-    wall.day,
-    wall.hour,
-    wall.minute,
-    wall.second,
-  ).toUtc();
+  /// The instant of [wall] in this zone. A wall time that happens twice
+  /// (clocks going back) is its first occurrence; one in a spring gap moves
+  /// forward by the gap. The server does the same (`TimeZones.ToInstant`),
+  /// so both agree on instance keys.
+  DateTime toInstant(DateTime wall) {
+    final instant = tz.TZDateTime(
+      location,
+      wall.year,
+      wall.month,
+      wall.day,
+      wall.hour,
+      wall.minute,
+      wall.second,
+    ).toUtc();
+    final naive = DateTime.utc(
+      wall.year,
+      wall.month,
+      wall.day,
+      wall.hour,
+      wall.minute,
+      wall.second,
+    );
+    for (final back in const [Duration(hours: 1), Duration(minutes: 30)]) {
+      final earlier = instant.subtract(back);
+      if (toWall(earlier) == naive) return earlier;
+    }
+    return instant;
+  }
 }
 
 /// IANA id of the zone the user sees times in (the device zone). Overridden
