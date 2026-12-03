@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/storage/preferences.dart';
+import '../../../core/storage/token_vault.dart';
 import '../../../core/time/clock.dart';
 import '../../../data/db/database.dart';
 import '../../../data/providers.dart';
@@ -131,9 +132,21 @@ final class AccountController extends Notifier<AccountState> {
     ref.onDispose(_stop);
     final raw = ref.read(sharedPreferencesProvider).getString(_prefsKey);
     if (raw == null) return const AccountState();
-    final AccountSession session;
+    AccountSession session;
     try {
-      session = AccountSession.fromJson(jsonDecode(raw) as Json);
+      final json = jsonDecode(raw) as Json;
+      session = AccountSession.fromJson(json);
+      if (json['tokens'] != null) {
+        // Before 0.6 the tokens were kept here: move them to the vault.
+        _save(session);
+      } else {
+        final stored = ref.read(tokenVaultProvider).read();
+        if (stored != null) {
+          session = session.copyWith(
+            tokens: AuthTokens.fromJson(jsonDecode(stored) as Json),
+          );
+        }
+      }
     } on Object {
       return const AccountState();
     }
@@ -165,12 +178,18 @@ final class AccountController extends Notifier<AccountState> {
     );
   }
 
+  /// The session without tokens goes to preferences, the tokens to the
+  /// platform keystore (docs/DECISIONS.md D16).
   void _save(AccountSession? session) {
     final prefs = ref.read(sharedPreferencesProvider);
+    final vault = ref.read(tokenVaultProvider);
+    final tokens = session?.tokens;
+    unawaited(vault.write(tokens == null ? null : jsonEncode(tokens.toJson())));
     if (session == null) {
       unawaited(prefs.remove(_prefsKey));
     } else {
-      unawaited(prefs.setString(_prefsKey, jsonEncode(session.toJson())));
+      final json = session.toJson()..remove('tokens');
+      unawaited(prefs.setString(_prefsKey, jsonEncode(json)));
     }
   }
 
@@ -178,20 +197,23 @@ final class AccountController extends Notifier<AccountState> {
     _stop();
     final api = _client(session.server, session.tokens);
     _api = api;
-    final engine = SyncEngine(_db, api, userId: session.userId);
+    final db = _db;
+    final engine = SyncEngine(db, api, userId: session.userId);
     _engine = engine;
     final last = await engine.meta(SyncKeys.lastSyncAt);
+    // Disposed or restarted meanwhile (sign-out, app closing, tests).
+    if (!ref.mounted || !identical(_engine, engine)) return;
     if (last != null) {
       state = state.copyWith(lastSyncAt: DateTime.tryParse(last));
     }
-    _changes = _db
+    _changes = db
         .tableUpdates(
           TableUpdateQuery.onAllTables([
-            _db.calendars,
-            _db.categories,
-            _db.events,
-            _db.eventExclusions,
-            _db.tasks,
+            db.calendars,
+            db.categories,
+            db.events,
+            db.eventExclusions,
+            db.tasks,
           ]),
         )
         .listen((_) => _schedule());

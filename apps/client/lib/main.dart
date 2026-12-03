@@ -11,6 +11,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'app.dart';
 import 'core/storage/preferences.dart';
+import 'core/storage/token_vault.dart';
 import 'core/theme/tokens.dart';
 import 'core/time/zone.dart';
 import 'data/db/database.dart';
@@ -33,6 +34,7 @@ Future<void> main() async {
   tz.setLocalLocation(locationOf(zoneId));
 
   final preferences = await SharedPreferences.getInstance();
+  final tokenVault = await SecureTokenVault.open();
   final l10n = lookupAppLocalizations(const Locale('ru'));
   final database = AppDatabase(
     driftDatabase(
@@ -53,6 +55,7 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
+        tokenVaultProvider.overrideWithValue(tokenVault),
         databaseProvider.overrideWithValue(database),
         displayTimeZoneIdProvider.overrideWithValue(zoneId),
       ],

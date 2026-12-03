@@ -31,6 +31,7 @@ dependencies:
   web_socket_channel: ^3.0.3
   file_picker: ^13.4.1
   url_launcher: ^6.3.3
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:
