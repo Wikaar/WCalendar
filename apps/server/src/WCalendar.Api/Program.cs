@@ -1,6 +1,16 @@
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using WCalendar.Api;
+using WCalendar.Api.Auth;
+using WCalendar.Api.Calendars;
+using WCalendar.Api.Common;
+using WCalendar.Api.Events;
+using WCalendar.Api.Tasks;
 using WCalendar.Infrastructure;
 using WCalendar.Infrastructure.Persistence;
 
@@ -13,11 +23,72 @@ if (args.Length > 0 && args[0] == "--healthcheck")
 }
 
 var builder = WebApplication.CreateBuilder(args);
+var services = builder.Services;
+var configuration = builder.Configuration;
 
-builder.Services.AddWCalendarInfrastructure(builder.Configuration);
-builder.Services.AddProblemDetails();
+services.AddWCalendarInfrastructure(configuration);
+services.AddSingleton(TimeProvider.System);
+services.Configure<AppOptions>(configuration);
+services.AddOptions<JwtOptions>()
+    .Bind(configuration.GetSection(JwtOptions.Section))
+    .Validate(o => System.Text.Encoding.UTF8.GetByteCount(o.SigningKey) >= 32,
+        "Jwt:SigningKey must be at least 32 bytes (set JWT_SIGNING_KEY).")
+    .ValidateOnStart();
+services.AddSingleton<AccessTokenIssuer>();
+services.AddScoped<AuthService>();
+services.AddScoped<Access>();
+services.AddScoped<Idempotency>();
+services.AddScoped<CalendarService>();
+services.AddScoped<CategoryService>();
+services.AddScoped<EventService>();
+services.AddScoped<TaskService>();
+
+services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
+
+services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
+    {
+        bearer.MapInboundClaims = false;
+        bearer.TokenValidationParameters = jwt.Value.ValidationParameters();
+    });
+services.AddAuthorization();
+
+// Sign-in endpoints are limited per client address (brute force, email flooding).
+// Behind the Caddy profile the address comes from X-Forwarded-For (ForwardedHeaders:Enabled).
+var authPerMinute = configuration.GetValue("RateLimiting:AuthPerMinute", 10);
+services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(AuthEndpoints.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = authPerMinute,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        }));
+});
 
 var app = builder.Build();
+
+if (app.Configuration.GetValue("ForwardedHeaders:Enabled", defaultValue: false))
+{
+    // Only enable when the API is reachable exclusively through the reverse proxy.
+    var forwarded = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto };
+    forwarded.KnownIPNetworks.Clear();
+    forwarded.KnownProxies.Clear();
+    app.UseForwardedHeaders(forwarded);
+}
+
+app.UseApiErrors();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: true))
 {
@@ -36,6 +107,13 @@ api.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains(HealthTags.Ready),
 });
+
+api.MapAuth();
+var signedIn = api.MapGroup("").RequireAuthorization();
+signedIn.MapCalendars();
+signedIn.MapCategories();
+signedIn.MapEvents();
+signedIn.MapTasks();
 
 await app.RunAsync().ConfigureAwait(false);
 return 0;

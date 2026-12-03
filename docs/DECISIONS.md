@@ -53,3 +53,16 @@ Requested by the product owner. Release = tag `vX.Y.Z`; `release.yml` publishes 
 - All-day events remind relative to 09:00 of their first day.
 - Web: browser notifications only while a WCalendar tab is open (a timer checks every 20 s); there is no push server before Phase 4+. The Reminders screen says so.
 - "Notifications on this device" is a device setting (not synced).
+
+## D13 — Server identity and API — Phase 3
+- Passwords: Argon2id (19 MiB, 2 iterations, 1 lane; PHC string), 8–128 characters. Unknown emails are checked against a dummy hash so login timing does not reveal accounts.
+- Access tokens: JWT HS256, 15 minutes, claims `sub`, `sid`, `email`, `name`; signing key from `Jwt:SigningKey` (≥ 32 bytes, checked at start). Revoking a session stops refreshes immediately; an access token already issued stays valid until it expires (≤ 15 min) — accepted for the MVP.
+- Refresh tokens: opaque, only the SHA-256 hash is stored, 60 days, rotated on every refresh. A rotated token presented again revokes the session chain (theft detection).
+- Email links point to `{PublicBaseUrl}/verify-email` and `/reset-password`. The client routes for these pages arrive with sign-in in the client (Phase 4). Without `Smtp:Host` emails are not sent; `Smtp:LogLinks=true` logs them for local development only.
+- Registration answers `409 EMAIL_TAKEN` for a registered email: the account-enumeration risk is accepted for a clearer sign-up; forgot-password never reveals it. Auth endpoints are rate-limited per IP; behind Caddy set `ForwardedHeaders:Enabled`.
+- Idempotency: every mutation stores its result in `sync_mutations` in the same transaction, so a retried request returns the original response. `If-Match` versions protect against lost updates; conflicts return the current entity.
+- Authorization reads only `calendar_members`: no membership → 404 (the calendar's existence is not revealed), lower role → 403.
+- Database naming is snake_case, mapped explicitly in `WCalendarDbContext` (not with a naming-convention package) so the EF migrations history table keeps its standard columns and existing databases keep migrating.
+- Recurrence expansion is ported to C# (`Events/Recurrence.cs`) with the same rules and instance keys as the client (D11), so both sides agree on which instance an override or exclusion refers to.
+- Calendar sharing (invitations) is not exposed yet; memberships for the role tests are created directly. Invitations come with Phase 5.
+

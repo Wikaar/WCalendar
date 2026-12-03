@@ -11,7 +11,7 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<W
         var connectionString = Environment.GetEnvironmentVariable("WCAL_DESIGN_CONNECTION")
             ?? "Host=localhost;Database=wcalendar_design;Username=wcalendar;Password=design-time-only";
         var options = new DbContextOptionsBuilder<WCalendarDbContext>()
-            .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", "wcal"))
+            .UseWCalendarNpgsql(connectionString)
             .Options;
         return new WCalendarDbContext(options);
     }
