@@ -2,31 +2,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/layout/breakpoints.dart';
 import '../../core/routing/app_router.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/components.dart';
+import '../../core/widgets/w_logo.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../calendar/application/calendar_controller.dart';
+import '../calendar/domain/calendar_navigation.dart';
+import '../calendar/presentation/calendar_labels.dart';
 import '../updates/application/update_controller.dart';
 
-/// Breakpoint from docs/UX_SPEC.md §5: compact layouts use bottom navigation,
-/// medium and wide layouts use a side navigation rail.
-const double compactBreakpoint = 600;
+/// Top-level sections; order equals the router's shell branch order.
+enum ShellSection { calendar, tasks, reminders, shared, settings }
 
-enum ShellSection { calendar, tasks, settings }
-
-extension on ShellSection {
+extension ShellSectionUi on ShellSection {
   String label(AppLocalizations l10n) => switch (this) {
     ShellSection.calendar => l10n.navCalendar,
     ShellSection.tasks => l10n.navTasks,
+    ShellSection.reminders => l10n.navReminders,
+    ShellSection.shared => l10n.navShared,
     ShellSection.settings => l10n.navSettings,
   };
 
   IconData get icon => switch (this) {
-    ShellSection.calendar => Icons.calendar_today_outlined,
+    ShellSection.calendar => Icons.calendar_month_outlined,
     ShellSection.tasks => Icons.check_circle_outline,
+    ShellSection.reminders => Icons.notifications_none,
+    ShellSection.shared => Icons.groups_outlined,
     ShellSection.settings => Icons.settings_outlined,
+  };
+
+  IconData get selectedIcon => switch (this) {
+    ShellSection.calendar => Icons.calendar_month,
+    ShellSection.tasks => Icons.check_circle,
+    ShellSection.reminders => Icons.notifications,
+    ShellSection.shared => Icons.groups,
+    ShellSection.settings => Icons.settings,
   };
 }
 
-/// Responsive Phase 0 shell. The full sidebar/timeline layout is Phase 1.
+/// Responsive application shell (docs/UX_SPEC.md §2, §5):
+/// - wide: sidebar with create button, sections and categories;
+/// - medium: navigation rail;
+/// - compact: bottom navigation Day / Week / Month / Tasks / More + FAB.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
@@ -37,12 +57,14 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  StatefulNavigationShell get navigationShell => widget.navigationShell;
+  StatefulNavigationShell get _shell => widget.navigationShell;
+
+  ShellSection get _current => ShellSection.values[_shell.currentIndex];
 
   @override
   void initState() {
     super.initState();
-    // One automatic check per app start, if the user allows it.
+    // One automatic update check per app start, if the user allows it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final controller = ref.read(updateControllerProvider.notifier);
@@ -52,18 +74,85 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
-  void _select(int index) => navigationShell.goBranch(
-    index,
-    initialLocation: index == navigationShell.currentIndex,
+  void _go(ShellSection section) => _shell.goBranch(
+    section.index,
+    initialLocation: section.index == _shell.currentIndex,
   );
+
+  void _create() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).createComingSoon)),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    _listenForUpdates(l10n);
+
+    return switch (LayoutSize.of(MediaQuery.sizeOf(context).width)) {
+      LayoutSize.wide => Scaffold(
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Sidebar(current: _current, onSelect: _go, onCreate: _create),
+            const VerticalDivider(width: 1),
+            Expanded(child: _shell),
+          ],
+        ),
+      ),
+      LayoutSize.medium => Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: _shell.currentIndex,
+              onDestinationSelected: (i) => _go(ShellSection.values[i]),
+              labelType: NavigationRailLabelType.all,
+              leading: Padding(
+                padding: const EdgeInsets.only(bottom: WTokens.space4),
+                child: Column(
+                  children: [
+                    const WLogo(size: 32),
+                    const SizedBox(height: WTokens.space4),
+                    FloatingActionButton.small(
+                      heroTag: null,
+                      tooltip: l10n.actionCreateEvent,
+                      onPressed: _create,
+                      child: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              ),
+              destinations: [
+                for (final s in ShellSection.values)
+                  NavigationRailDestination(
+                    icon: Icon(s.icon),
+                    selectedIcon: Icon(s.selectedIcon),
+                    label: Text(s.label(l10n)),
+                  ),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: _shell),
+          ],
+        ),
+      ),
+      LayoutSize.compact => _CompactShell(
+        shell: _shell,
+        current: _current,
+        onSelect: _go,
+        onCreate: _create,
+      ),
+    };
+  }
+
+  void _listenForUpdates(AppLocalizations l10n) {
     ref.listen(updateControllerProvider, (previous, next) {
       if (next is UpdateAvailable &&
           previous is! UpdateAvailable &&
-          navigationShell.currentIndex != ShellSection.settings.index) {
+          _current != ShellSection.settings) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -78,53 +167,302 @@ class _AppShellState extends ConsumerState<AppShell> {
         );
       }
     });
-    final compact = MediaQuery.sizeOf(context).width < compactBreakpoint;
+  }
+}
 
-    if (compact) {
-      return Scaffold(
-        body: navigationShell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _select,
-          destinations: [
-            for (final s in ShellSection.values)
-              NavigationDestination(icon: Icon(s.icon), label: s.label(l10n)),
-          ],
-        ),
-      );
-    }
+class _Sidebar extends StatelessWidget {
+  const _Sidebar({
+    required this.current,
+    required this.onSelect,
+    required this.onCreate,
+  });
 
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: _select,
-            labelType: NavigationRailLabelType.all,
-            destinations: [
-              for (final s in ShellSection.values)
-                NavigationRailDestination(
-                  icon: Icon(s.icon),
-                  label: Text(s.label(l10n)),
+  final ShellSection current;
+  final ValueChanged<ShellSection> onSelect;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = WColors.of(context);
+
+    return SizedBox(
+      width: WTokens.sidebarWidth,
+      child: ColoredBox(
+        color: colors.palette.surface,
+        child: SafeArea(
+          right: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  WTokens.space5,
+                  WTokens.space5,
+                  WTokens.space5,
+                  WTokens.space4,
                 ),
+                child: Row(
+                  children: [
+                    const WLogo(size: 32),
+                    const SizedBox(width: WTokens.space3),
+                    Flexible(
+                      child: Text(
+                        l10n.appTitle,
+                        style: theme.textTheme.titleLarge,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: WTokens.space4),
+                child: FilledButton.icon(
+                  onPressed: onCreate,
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.actionCreateEvent),
+                ),
+              ),
+              const SizedBox(height: WTokens.space4),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: WTokens.space2,
+                  ),
+                  children: [
+                    for (final s in ShellSection.values)
+                      _SidebarItem(
+                        icon: current == s ? s.selectedIcon : s.icon,
+                        label: s.label(l10n),
+                        selected: current == s,
+                        onTap: () => onSelect(s),
+                      ),
+                    SectionHeader(l10n.sidebarCategories),
+                    for (final category in WCategory.values)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: WTokens.space3,
+                          vertical: WTokens.space1 + 2,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: colors.stripe(category.color),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: WTokens.space3),
+                            Text(
+                              category.label(l10n),
+                              style: theme.textTheme.bodyMedium!.copyWith(
+                                color: colors.palette.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const Divider(),
+              const Padding(
+                padding: EdgeInsets.all(WTokens.space4),
+                child: SyncStatusBadge(status: SyncStatus.localOnly),
+              ),
             ],
           ),
-          const VerticalDivider(width: 1),
-          Expanded(child: navigationShell),
-        ],
+        ),
       ),
     );
   }
 }
 
-class SectionPlaceholder extends StatelessWidget {
-  const SectionPlaceholder({required this.section, super.key});
+class _SidebarItem extends StatelessWidget {
+  const _SidebarItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final ShellSection section;
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final colors = WColors.of(context);
+    final theme = Theme.of(context);
+    final foreground = selected
+        ? colors.palette.textPrimary
+        : colors.palette.textSecondary;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        excludeSemantics: true,
+        label: label,
+        child: Material(
+          color: selected
+              ? theme.colorScheme.primaryContainer
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(WTokens.radiusEvent),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(WTokens.radiusEvent),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: WTokens.space3,
+                vertical: WTokens.space2 + 2,
+              ),
+              child: Row(
+                children: [
+                  Icon(icon, size: 20, color: foreground),
+                  const SizedBox(width: WTokens.space3),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: foreground,
+                        fontWeight: selected ? FontWeight.w600 : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom navigation destinations on compact screens.
+enum _CompactDestination { day, week, month, tasks, more }
+
+class _CompactShell extends ConsumerWidget {
+  const _CompactShell({
+    required this.shell,
+    required this.current,
+    required this.onSelect,
+    required this.onCreate,
+  });
+
+  final StatefulNavigationShell shell;
+  final ShellSection current;
+  final ValueChanged<ShellSection> onSelect;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Center(child: Text(l10n.shellPlaceholder(section.label(l10n))));
+    final view = ref.watch(calendarControllerProvider.select((s) => s.view));
+
+    final selected = switch (current) {
+      ShellSection.calendar => switch (view) {
+        CalendarView.day => _CompactDestination.day,
+        CalendarView.week => _CompactDestination.week,
+        CalendarView.month || CalendarView.year => _CompactDestination.month,
+      },
+      ShellSection.tasks => _CompactDestination.tasks,
+      _ => _CompactDestination.more,
+    };
+
+    void onDestination(int index) {
+      final destination = _CompactDestination.values[index];
+      final controller = ref.read(calendarControllerProvider.notifier);
+      switch (destination) {
+        case _CompactDestination.day:
+          controller.setView(CalendarView.day);
+          onSelect(ShellSection.calendar);
+        case _CompactDestination.week:
+          controller.setView(CalendarView.week);
+          onSelect(ShellSection.calendar);
+        case _CompactDestination.month:
+          controller.setView(CalendarView.month);
+          onSelect(ShellSection.calendar);
+        case _CompactDestination.tasks:
+          onSelect(ShellSection.tasks);
+        case _CompactDestination.more:
+          _showMore(context, l10n);
+      }
+    }
+
+    return Scaffold(
+      body: shell,
+      floatingActionButton: current == ShellSection.calendar
+          ? FloatingActionButton(
+              tooltip: l10n.actionCreateEvent,
+              onPressed: onCreate,
+              child: const Icon(Icons.add),
+            )
+          : null,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selected.index,
+        onDestinationSelected: onDestination,
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.view_day_outlined),
+            selectedIcon: const Icon(Icons.view_day),
+            label: l10n.viewDay,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.view_week_outlined),
+            selectedIcon: const Icon(Icons.view_week),
+            label: l10n.viewWeek,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.calendar_view_month_outlined),
+            selectedIcon: const Icon(Icons.calendar_view_month),
+            label: l10n.viewMonth,
+          ),
+          NavigationDestination(
+            icon: Icon(ShellSection.tasks.icon),
+            selectedIcon: Icon(ShellSection.tasks.selectedIcon),
+            label: l10n.navTasks,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.more_horiz),
+            label: l10n.navMore,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showMore(BuildContext context, AppLocalizations l10n) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final s in const [
+              ShellSection.reminders,
+              ShellSection.shared,
+              ShellSection.settings,
+            ])
+              ListTile(
+                leading: Icon(s.icon),
+                title: Text(s.label(l10n)),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onSelect(s);
+                },
+              ),
+            const SizedBox(height: WTokens.space2),
+          ],
+        ),
+      ),
+    );
   }
 }

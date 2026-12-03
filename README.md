@@ -2,7 +2,7 @@
 
 Self-hosted calendar for Android, Windows and Web: hourly timeline, color categories, family calendars, offline-first sync.
 
-**Status:** Phase 0 (repository scaffold) complete. See `docs/ROADMAP.md`.
+**Status:** Phase 1 (design system and app shell) complete. See `docs/ROADMAP.md`.
 
 ## Repository layout
 
@@ -61,6 +61,7 @@ flutter gen-l10n
 dart format lib test
 flutter analyze
 flutter test
+flutter test --update-goldens test/goldens   # after intended visual changes
 
 flutter run -d chrome
 flutter build web --release --no-web-resources-cdn   # always: no Google CDN at runtime

@@ -16,15 +16,6 @@
   "@navSettings": {
     "description": "Navigation destination: settings."
   },
-  "shellPlaceholder": "Здесь появится {section}.",
-  "@shellPlaceholder": {
-    "description": "Phase 0 placeholder body for a section that is not implemented yet.",
-    "placeholders": {
-      "section": {
-        "type": "String"
-      }
-    }
-  },
   "settingsUpdatesTitle": "Обновления",
   "@settingsUpdatesTitle": {
     "description": "Settings section header."
@@ -140,5 +131,191 @@
   "updatesSnackbarAction": "Подробнее",
   "@updatesSnackbarAction": {
     "description": "Startup notification action."
+  },
+  "navReminders": "Напоминания",
+  "@navReminders": {
+    "description": "Navigation destination."
+  },
+  "navShared": "Общие календари",
+  "@navShared": {
+    "description": "Navigation destination: shared/family calendars."
+  },
+  "navMore": "Ещё",
+  "@navMore": {
+    "description": "Mobile bottom navigation: more destinations."
+  },
+  "actionCreate": "Создать",
+  "@actionCreate": {
+    "description": "Primary create button."
+  },
+  "actionCreateEvent": "Создать событие",
+  "@actionCreateEvent": {
+    "description": "Create event button / tooltip."
+  },
+  "actionToday": "Сегодня",
+  "@actionToday": {
+    "description": "Go to today."
+  },
+  "actionPrevious": "Назад",
+  "@actionPrevious": {
+    "description": "Previous period tooltip."
+  },
+  "actionNext": "Вперёд",
+  "@actionNext": {
+    "description": "Next period tooltip."
+  },
+  "viewDay": "День",
+  "@viewDay": {
+    "description": "Calendar view."
+  },
+  "viewWeek": "Неделя",
+  "@viewWeek": {
+    "description": "Calendar view."
+  },
+  "viewMonth": "Месяц",
+  "@viewMonth": {
+    "description": "Calendar view."
+  },
+  "viewYear": "Год",
+  "@viewYear": {
+    "description": "Calendar view."
+  },
+  "sidebarCategories": "Категории",
+  "@sidebarCategories": {
+    "description": "Sidebar section: event categories."
+  },
+  "categoryWork": "Работа",
+  "@categoryWork": {
+    "description": "Seeded category."
+  },
+  "categoryPersonal": "Личное",
+  "@categoryPersonal": {
+    "description": "Seeded category."
+  },
+  "categoryFamily": "Семья",
+  "@categoryFamily": {
+    "description": "Seeded category."
+  },
+  "categoryHealth": "Здоровье",
+  "@categoryHealth": {
+    "description": "Seeded category."
+  },
+  "categorySport": "Спорт",
+  "@categorySport": {
+    "description": "Seeded category."
+  },
+  "categoryLeisure": "Досуг",
+  "@categoryLeisure": {
+    "description": "Seeded category."
+  },
+  "categoryMeeting": "Встречи",
+  "@categoryMeeting": {
+    "description": "Seeded category."
+  },
+  "categoryImportant": "Важное",
+  "@categoryImportant": {
+    "description": "Seeded category."
+  },
+  "agendaTitle": "Повестка дня",
+  "@agendaTitle": {
+    "description": "Right rail: agenda for selected day."
+  },
+  "agendaEmpty": "На этот день событий нет.",
+  "@agendaEmpty": {
+    "description": "Agenda empty state."
+  },
+  "timelineComingTitle": "Шкала времени появится в следующей версии",
+  "@timelineComingTitle": {
+    "description": "Calendar placeholder title until Phase 2."
+  },
+  "timelineComingBody": "Сейчас можно переключать виды и даты. События, создание и редактирование — следующий шаг.",
+  "@timelineComingBody": {
+    "description": "Calendar placeholder body."
+  },
+  "createComingSoon": "Создание событий появится в следующей версии.",
+  "@createComingSoon": {
+    "description": "Snackbar for create button before Phase 2."
+  },
+  "tasksEmptyTitle": "Задач пока нет",
+  "@tasksEmptyTitle": {
+    "description": "Tasks placeholder."
+  },
+  "tasksEmptyBody": "Список задач появится в следующих версиях.",
+  "@tasksEmptyBody": {
+    "description": "Tasks placeholder."
+  },
+  "remindersEmptyTitle": "Напоминаний пока нет",
+  "@remindersEmptyTitle": {
+    "description": "Reminders placeholder."
+  },
+  "remindersEmptyBody": "Напоминания о событиях появятся вместе с событиями.",
+  "@remindersEmptyBody": {
+    "description": "Reminders placeholder."
+  },
+  "sharedEmptyTitle": "Общих календарей пока нет",
+  "@sharedEmptyTitle": {
+    "description": "Shared calendars placeholder."
+  },
+  "sharedEmptyBody": "Семейные календари с приглашениями появятся после подключения к серверу.",
+  "@sharedEmptyBody": {
+    "description": "Shared placeholder."
+  },
+  "settingsAppearanceTitle": "Оформление",
+  "@settingsAppearanceTitle": {
+    "description": "Settings section."
+  },
+  "themeLight": "Светлая",
+  "@themeLight": {
+    "description": "Theme option."
+  },
+  "themeDark": "Тёмная",
+  "@themeDark": {
+    "description": "Theme option."
+  },
+  "themeSystem": "Как в системе",
+  "@themeSystem": {
+    "description": "Theme option."
+  },
+  "settingsThemeLabel": "Тема",
+  "@settingsThemeLabel": {
+    "description": "Theme selector label."
+  },
+  "syncSynced": "Синхронизировано",
+  "@syncSynced": {
+    "description": "Sync status."
+  },
+  "syncSyncing": "Синхронизация…",
+  "@syncSyncing": {
+    "description": "Sync status."
+  },
+  "syncOffline": "Нет сети",
+  "@syncOffline": {
+    "description": "Sync status."
+  },
+  "syncAttention": "Нужно внимание",
+  "@syncAttention": {
+    "description": "Sync status."
+  },
+  "syncLocalOnly": "Только на этом устройстве",
+  "@syncLocalOnly": {
+    "description": "Sync status before a server is connected."
+  },
+  "selectedDay": "{date}, выбран",
+  "@selectedDay": {
+    "description": "Screen reader: selected day in mini calendar.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayDay": "{date}, сегодня",
+  "@todayDay": {
+    "description": "Screen reader: today in mini calendar.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

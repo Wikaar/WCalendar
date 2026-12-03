@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/storage/preferences.dart';
 import '../data/github_release_source.dart';
 import '../domain/app_version.dart';
 import '../domain/release_info.dart';
@@ -12,11 +12,6 @@ import '../platform/update_installer.dart';
 /// time by the release workflow (`--dart-define=WCAL_UPDATE_REPO=...`); empty
 /// in development builds, which disables update checks.
 const updateRepository = String.fromEnvironment('WCAL_UPDATE_REPO');
-
-/// Overridden in `main()` with the loaded instance.
-final sharedPreferencesProvider = Provider<SharedPreferences>(
-  (ref) => throw StateError('sharedPreferencesProvider must be overridden'),
-);
 
 final updateRepositoryProvider = Provider<String>((ref) => updateRepository);
 
