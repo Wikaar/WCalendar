@@ -337,6 +337,9 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
 
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
+          // Tapping a free slot is a pointer shortcut; screen readers create
+          // events with the "Создать событие" button instead.
+          excludeFromSemantics: true,
           onTapUp: (d) => _createAt(d.globalPosition, settings),
           child: Stack(
             clipBehavior: Clip.hardEdge,

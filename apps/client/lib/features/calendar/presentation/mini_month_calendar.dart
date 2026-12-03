@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -7,7 +8,8 @@ import '../domain/calendar_navigation.dart';
 import 'calendar_format.dart';
 
 /// Compact month grid for the desktop right rail and date picking.
-/// Keyboard: Tab to a day, Enter/Space selects.
+/// Keyboard: the grid is one Tab stop (the selected day); arrows move by a
+/// day or a week, Enter/Space selects.
 class MiniMonthCalendar extends StatefulWidget {
   const MiniMonthCalendar({
     required this.selected,
@@ -31,6 +33,34 @@ class _MiniMonthCalendarState extends State<MiniMonthCalendar> {
     widget.selected.year,
     widget.selected.month,
   );
+
+  final _dayFocus = FocusNode(debugLabel: 'mini month day');
+
+  @override
+  void dispose() {
+    _dayFocus.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    if (!_dayFocus.hasFocus || event is KeyUpEvent) {
+      return KeyEventResult.ignored;
+    }
+    final step = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => -1,
+      LogicalKeyboardKey.arrowRight => 1,
+      LogicalKeyboardKey.arrowUp => -7,
+      LogicalKeyboardKey.arrowDown => 7,
+      _ => 0,
+    };
+    if (step == 0) return KeyEventResult.ignored;
+    widget.onSelected(CalendarNavigation.addDays(widget.selected, step));
+    // The focus node moves to the newly selected cell: keep it focused.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _dayFocus.requestFocus();
+    });
+    return KeyEventResult.handled;
+  }
 
   @override
   void didUpdateWidget(MiniMonthCalendar oldWidget) {
@@ -102,27 +132,53 @@ class _MiniMonthCalendarState extends State<MiniMonthCalendar> {
           ],
         ),
         const SizedBox(height: WTokens.space1),
-        for (var row = 0; row < 6; row++)
-          Row(
+        Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: _onKey,
+          child: Column(
             children: [
-              for (final day in days.skip(row * 7).take(7))
-                Expanded(
-                  child: _DayCell(
-                    day: day,
-                    inMonth: day.month == _month.month,
-                    isToday: CalendarNavigation.isSameDay(day, widget.today),
-                    isSelected: CalendarNavigation.isSameDay(
-                      day,
-                      widget.selected,
-                    ),
-                    label: format.dayLabel(day),
-                    onTap: () => widget.onSelected(day),
-                  ),
+              for (var row = 0; row < 6; row++)
+                Row(
+                  children: [
+                    for (final day in days.skip(row * 7).take(7))
+                      Expanded(
+                        child: _DayCell(
+                          day: day,
+                          inMonth: day.month == _month.month,
+                          isToday: CalendarNavigation.isSameDay(
+                            day,
+                            widget.today,
+                          ),
+                          isSelected: CalendarNavigation.isSameDay(
+                            day,
+                            widget.selected,
+                          ),
+                          focusNode: _isTabStop(day, days) ? _dayFocus : null,
+                          label: format.dayLabel(day),
+                          onTap: () => widget.onSelected(day),
+                        ),
+                      ),
+                  ],
                 ),
             ],
           ),
+        ),
       ],
     );
+  }
+}
+
+extension on _MiniMonthCalendarState {
+  /// The selected day, or the first of the shown month when the selection
+  /// is elsewhere.
+  bool _isTabStop(DateTime day, List<DateTime> days) {
+    final shown = days.any(
+      (d) => CalendarNavigation.isSameDay(d, widget.selected),
+    );
+    return shown
+        ? CalendarNavigation.isSameDay(day, widget.selected)
+        : CalendarNavigation.isSameDay(day, _month);
   }
 }
 
@@ -134,7 +190,11 @@ class _DayCell extends StatelessWidget {
     required this.isSelected,
     required this.label,
     required this.onTap,
+    this.focusNode,
   });
+
+  /// Set on the one day that takes keyboard focus.
+  final FocusNode? focusNode;
 
   final DateTime day;
   final bool inMonth;
@@ -178,6 +238,8 @@ class _DayCell extends StatelessWidget {
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
+              focusNode: focusNode,
+              canRequestFocus: focusNode != null,
               onTap: onTap,
               child: Center(
                 child: Text(

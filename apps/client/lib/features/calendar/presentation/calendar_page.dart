@@ -152,18 +152,27 @@ class CalendarToolbar extends ConsumerWidget {
       child: InkWell(
         onTap: pickDate,
         borderRadius: BorderRadius.circular(WTokens.radiusEvent),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: WTokens.space1,
-            vertical: WTokens.space1,
-          ),
-          child: Text(
-            title,
-            style: compact
-                ? theme.textTheme.titleMedium
-                : theme.textTheme.titleLarge,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+        child: ConstrainedBox(
+          // At least 48 px tall: an accessible tap target on touch screens.
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: WTokens.space1,
+              vertical: WTokens.space1,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                title,
+                style: compact
+                    ? theme.textTheme.titleMedium
+                    : theme.textTheme.titleLarge,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ),
         ),
       ),
