@@ -66,23 +66,29 @@ Response adds: `id`, `version`, `seriesEventId`, `originalInstanceKey`, `categor
 - `POST /tasks/{id}/convert-to-event` `{ calendarId, startAt, endAt, timezoneId, …event fields }` — title/description default to the task's; returns the event (`201`) and removes the task.
 
 ## Sharing
+Online-only: these endpoints take no `Idempotency-Key` or `If-Match`; membership changes reach devices through the sync feed (D15).
+Errors: `EMAIL_NOT_VERIFIED` 403, `ALREADY_MEMBER` 409, `TOO_MANY_MEMBERS` 409 (50 members and pending invitations), `INVITATION_EXPIRED` 410, `OWNER_ROLE` / `OWNER_CANNOT_LEAVE` 409.
+Invitations live 14 days; inviting the same email again renews the pending invitation.
+- `GET /calendars/{id}/invitations` (owner only) — pending invitations
 - `POST /calendars/{id}/invitations` `{ email, role }` (owner only; inviter's email must be verified)
 - `GET /calendars/{id}/members`
 - `PATCH /calendars/{id}/members/{userId}` `{ role }` (owner only)
-- `GET /invitations`
+- `GET /invitations` — pending invitations to the signed-in user's verified email
 - `POST /invitations/{id}/accept`
 - `POST /invitations/{id}/decline`
-- `DELETE /calendars/{id}/members/{userId}`
+- `DELETE /calendars/{id}/members/{userId}` (owner removes a member, or a member leaves)
 - `DELETE /calendars/{id}/invitations/{invitationId}`
 
 ## Import / Export
-- `POST /imports/ics` multipart file + target calendar → creates job in `PREVIEW` state with summary
-- `POST /imports/{jobId}/commit`
-- `POST /imports/google/connect` returns OAuth URL
-- `GET /imports/google/callback`
-- `POST /imports/google/jobs` `{ sourceCalendarIds, targetCalendarId, rangeStart?, rangeEnd? }`
-- `GET /imports/{jobId}`
-- `GET /calendars/{id}/export.ics?from=&to=`
+ICS import (with preview) and export run on the device, without the server (D15); the planned `POST /imports/ics`, `POST /imports/{jobId}/commit` and `GET /calendars/{id}/export.ics` are not implemented.
+
+Google Calendar one-time import (needs `Google:ClientId` / `Google:ClientSecret`, otherwise `501 GOOGLE_NOT_CONFIGURED`):
+- `GET /imports/google/status` → `{ configured, connected }`
+- `POST /imports/google/connect` → `{ authUrl }` (open in a browser; read-only scope)
+- `GET /imports/google/callback?code=&state=` (unauthenticated, Google redirects here: `{PublicBaseUrl}/api/v1/imports/google/callback`) → HTML page
+- `GET /imports/google/calendars` → `[{ id, summary, primary, backgroundColor, timeZone }]` (`409 GOOGLE_NOT_CONNECTED` after the 1-hour access expires)
+- `POST /imports/google/jobs` `{ sourceCalendarIds, targetCalendarId, rangeStart?, rangeEnd? }` → job (runs synchronously, ≤ 20 000 events, `IMPORT_TOO_LARGE`)
+- `GET /imports/{jobId}` → `{ id, provider, status, targetCalendarId, sourceCalendarName, startedAt, completedAt, summary: { created, updated, deleted, skipped, warnings } }`
 
 ## Sync
 Sync is row-level: the client creates ids (UUID) for new rows and sends each changed row with its current fields. Entity types: `calendar`, `calendarMember` (read-only through sync), `category`, `event`, `exclusion`, `task`. Deleted rows stay as tombstones `{ "id", "version", "deletedAt", "deleted": true }`.

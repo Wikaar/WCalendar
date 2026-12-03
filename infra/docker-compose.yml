@@ -47,6 +47,8 @@ services:
       # see the client address from X-Forwarded-For instead of the proxy's.
       ForwardedHeaders__Enabled: ${FORWARDED_HEADERS:-false}
       RateLimiting__AuthPerMinute: ${AUTH_RATE_LIMIT_PER_MINUTE:-10}
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
     depends_on:
       db:
         condition: service_healthy

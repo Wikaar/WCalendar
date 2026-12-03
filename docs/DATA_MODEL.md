@@ -54,7 +54,7 @@ The owner always has exactly one OWNER membership row. Authorization reads the m
 - invited_email (normalized)
 - invited_by_user_id
 - role enum: EDITOR, VIEWER
-- token_hash
+- (no token: only the signed-in user with the verified invited email can accept, D15)
 - expires_at
 - accepted_at nullable
 - declined_at nullable
@@ -173,7 +173,7 @@ Membership changes are also written to the **USER** scope of the affected user:
 - id UUID
 - user_id
 - provider enum: ICS, GOOGLE
-- status enum: PREVIEW, RUNNING, COMPLETED, FAILED
+- status enum: RUNNING, COMPLETED, FAILED (only Google imports are server jobs; ICS is imported on the device, D15)
 - target_calendar_id
 - source_calendar_name
 - started_at, completed_at
@@ -186,6 +186,9 @@ Membership changes are also written to the **USER** scope of the affected user:
 - provider_event_id (ICS `UID` or Google event id)
 - import_job_id
 - unique(provider, provider_calendar_id, provider_event_id, target calendar) — duplicate detection
+
+### GoogleConnection (server only)
+- user_id, state_hash (SHA-256 of the OAuth `state`, 15 minutes), access_token (1 hour, read-only scope, never a refresh token), created_at
 
 ## Important constraints
 - Membership table is the authorization source; see CalendarMember.

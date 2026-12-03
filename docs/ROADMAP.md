@@ -31,9 +31,9 @@ Phase numbers here are the same as in `prompts/CODEX_MASTER_PROMPT.md`, which ho
 - Conflict detection and resolution UI.
 - Sign-in, account and sync status in the client; web client served by Caddy for email links.
 
-## Phase 5 — Family, imports, widgets
+## Phase 5 — Family, imports, widgets (done, v0.5.0)
 - Shared calendar invitations, roles, membership management.
-- ICS import/export; Google Calendar one-time import.
+- ICS import/export (on the device); Google Calendar one-time import (through the server).
 - Android agenda/month widgets.
 
 ## Phase 6 — Release hardening
