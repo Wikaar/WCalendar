@@ -25,10 +25,11 @@ Phase numbers here are the same as in `prompts/CODEX_MASTER_PROMPT.md`, which ho
 - PostgreSQL entities and migrations; calendar/category/event/task API.
 - Owner/Editor/Viewer authorization tests.
 
-## Phase 4 — Offline-first sync
+## Phase 4 — Offline-first sync (done, v0.4.0)
 - Outbox, idempotent mutations, cursor delta sync with USER/CALENDAR scopes.
 - WebSocket invalidation.
 - Conflict detection and resolution UI.
+- Sign-in, account and sync status in the client; web client served by Caddy for email links.
 
 ## Phase 5 — Family, imports, widgets
 - Shared calendar invitations, roles, membership management.

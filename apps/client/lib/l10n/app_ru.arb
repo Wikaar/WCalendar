@@ -994,5 +994,292 @@
   "repeatEveryYear": "Каждый год",
   "@repeatEveryYear": {
     "description": "Repeat with interval 1."
+  },
+  "accountTitle": "Аккаунт и синхронизация",
+  "@accountTitle": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "accountSignedOutText": "Войдите, чтобы синхронизировать календарь между устройствами и с семьёй. Без входа всё хранится только на этом устройстве.",
+  "@accountSignedOutText": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "accountSignIn": "Войти или создать аккаунт",
+  "@accountSignIn": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "accountSignOut": "Выйти",
+  "@accountSignOut": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "accountSyncNow": "Синхронизировать",
+  "@accountSyncNow": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "accountServer": "Сервер: {host}",
+  "@accountServer": {
+    "description": "Account and sync (Phase 4).",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "accountEmailNotVerified": "Email не подтверждён",
+  "@accountEmailNotVerified": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "accountResendVerification": "Отправить письмо ещё раз",
+  "@accountResendVerification": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "accountVerificationSent": "Письмо отправлено",
+  "@accountVerificationSent": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "syncStatusSynced": "Синхронизировано: {time}",
+  "@syncStatusSynced": {
+    "description": "Account and sync (Phase 4).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncStatusNever": "Ещё не синхронизировано",
+  "@syncStatusNever": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "syncStatusSyncing": "Синхронизация…",
+  "@syncStatusSyncing": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "syncStatusOffline": "Нет соединения с сервером. Изменения сохранены на устройстве и будут отправлены позже.",
+  "@syncStatusOffline": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "syncStatusError": "Ошибка синхронизации. Попробуем ещё раз позже.",
+  "@syncStatusError": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "syncStatusSignInAgain": "Сеанс завершён. Войдите снова, чтобы продолжить синхронизацию.",
+  "@syncStatusSignInAgain": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "syncPending": "Не отправлено изменений: {count}",
+  "@syncPending": {
+    "description": "Account and sync (Phase 4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncConflictsTile": "Конфликты синхронизации: {count}",
+  "@syncConflictsTile": {
+    "description": "Account and sync (Phase 4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signOutConfirmTitle": "Выйти из аккаунта?",
+  "@signOutConfirmTitle": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "signOutConfirmText": "Данные аккаунта будут удалены с этого устройства. Они остаются на сервере.",
+  "@signOutConfirmText": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "signOutPendingWarning": "Есть неотправленные изменения ({count}). Они будут потеряны.",
+  "@signOutPendingWarning": {
+    "description": "Account and sync (Phase 4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authTitle": "Вход в WCalendar",
+  "@authTitle": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authModeSignIn": "Вход",
+  "@authModeSignIn": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authModeRegister": "Регистрация",
+  "@authModeRegister": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authServerLabel": "Адрес сервера",
+  "@authServerLabel": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authServerHint": "calendar.example.com",
+  "@authServerHint": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authServerInvalid": "Введите адрес сервера, например calendar.example.com",
+  "@authServerInvalid": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authNameLabel": "Имя",
+  "@authNameLabel": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authEmailLabel": "Email",
+  "@authEmailLabel": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authPasswordLabel": "Пароль",
+  "@authPasswordLabel": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authPasswordHint": "Не короче 8 символов",
+  "@authPasswordHint": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authSubmitSignIn": "Войти",
+  "@authSubmitSignIn": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authSubmitRegister": "Создать аккаунт",
+  "@authSubmitRegister": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authForgotPassword": "Забыли пароль?",
+  "@authForgotPassword": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authForgotSent": "Если такой аккаунт есть, мы отправили письмо со ссылкой для сброса пароля.",
+  "@authForgotSent": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authErrorCredentials": "Неверный email или пароль.",
+  "@authErrorCredentials": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authErrorEmailTaken": "Аккаунт с таким email уже есть. Войдите.",
+  "@authErrorEmailTaken": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authErrorPassword": "Пароль должен быть от 8 до 128 символов.",
+  "@authErrorPassword": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authErrorEmail": "Проверьте email.",
+  "@authErrorEmail": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authErrorRateLimited": "Слишком много попыток. Подождите минуту.",
+  "@authErrorRateLimited": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authErrorNetwork": "Сервер недоступен. Проверьте адрес и подключение.",
+  "@authErrorNetwork": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "authErrorGeneric": "Не получилось. Попробуйте ещё раз.",
+  "@authErrorGeneric": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "linkTitle": "На этом устройстве уже есть данные",
+  "@linkTitle": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "linkText": "Что сделать с событиями, задачами и календарями, созданными на этом устройстве?",
+  "@linkText": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "linkKeep": "Объединить с аккаунтом",
+  "@linkKeep": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "linkReplace": "Заменить данными аккаунта",
+  "@linkReplace": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "conflictsTitle": "Конфликты синхронизации",
+  "@conflictsTitle": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "conflictsEmpty": "Конфликтов нет.",
+  "@conflictsEmpty": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "conflictVersion": "Изменено и здесь, и на другом устройстве.",
+  "@conflictVersion": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "conflictDeleted": "Удалено на другом устройстве, а здесь изменено.",
+  "@conflictDeleted": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "conflictRejected": "Сервер не принял изменение ({code}).",
+  "@conflictRejected": {
+    "description": "Account and sync (Phase 4).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictServerVersion": "На сервере: {title}",
+  "@conflictServerVersion": {
+    "description": "Account and sync (Phase 4).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictKeepMine": "Оставить мою версию",
+  "@conflictKeepMine": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "conflictTakeServer": "Взять с сервера",
+  "@conflictTakeServer": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "conflictDiscard": "Отменить моё изменение",
+  "@conflictDiscard": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "conflictUntitled": "Без названия",
+  "@conflictUntitled": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "verifyEmailTitle": "Подтверждение email",
+  "@verifyEmailTitle": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "verifyEmailWorking": "Подтверждаем…",
+  "@verifyEmailWorking": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "verifyEmailDone": "Email подтверждён. Можно закрыть эту страницу.",
+  "@verifyEmailDone": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "verifyEmailFailed": "Ссылка недействительна или устарела. Запросите новое письмо в настройках.",
+  "@verifyEmailFailed": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "resetPasswordTitle": "Новый пароль",
+  "@resetPasswordTitle": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "resetPasswordSubmit": "Сохранить пароль",
+  "@resetPasswordSubmit": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "resetPasswordDone": "Пароль изменён. Войдите с новым паролем на всех устройствах.",
+  "@resetPasswordDone": {
+    "description": "Account and sync (Phase 4)."
+  },
+  "openCalendar": "Открыть календарь",
+  "@openCalendar": {
+    "description": "Account and sync (Phase 4)."
   }
 }

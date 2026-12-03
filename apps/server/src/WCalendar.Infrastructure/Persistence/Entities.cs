@@ -163,6 +163,52 @@ public sealed class SyncMutation
     public DateTime CreatedAt { get; set; }
 }
 
+/// <summary>
+/// One row per change of a synced entity (docs/DATA_MODEL.md → SyncChange). Written by
+/// <see cref="WCalendarDbContext"/> in the same transaction as the change.
+/// </summary>
+public sealed class SyncChange
+{
+    public long Cursor { get; set; }
+    public string ScopeType { get; set; } = "";
+    public Guid ScopeId { get; set; }
+    public string EntityType { get; set; } = "";
+    public Guid EntityId { get; set; }
+    public string Operation { get; set; } = "";
+    public long EntityVersion { get; set; }
+    public DateTime ChangedAt { get; set; }
+}
+
+/// <summary>Single row (id 1): the highest cursor removed by tombstone retention.</summary>
+public sealed class SyncState
+{
+    public int Id { get; set; }
+    public long PurgedThroughCursor { get; set; }
+    public DateTime? LastPurgeAt { get; set; }
+}
+
+public static class SyncScopes
+{
+    public const string User = "USER";
+    public const string Calendar = "CALENDAR";
+}
+
+public static class SyncOperations
+{
+    public const string Upsert = "UPSERT";
+    public const string Delete = "DELETE";
+}
+
+public static class EntityTypes
+{
+    public const string Calendar = "calendar";
+    public const string Member = "calendarMember";
+    public const string Category = "category";
+    public const string Event = "event";
+    public const string Exclusion = "exclusion";
+    public const string Task = "task";
+}
+
 public static class Roles
 {
     public const string Owner = "OWNER";

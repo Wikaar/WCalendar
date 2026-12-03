@@ -10,6 +10,7 @@ using WCalendar.Api.Auth;
 using WCalendar.Api.Calendars;
 using WCalendar.Api.Common;
 using WCalendar.Api.Events;
+using WCalendar.Api.Sync;
 using WCalendar.Api.Tasks;
 using WCalendar.Infrastructure;
 using WCalendar.Infrastructure.Persistence;
@@ -42,6 +43,15 @@ services.AddScoped<CalendarService>();
 services.AddScoped<CategoryService>();
 services.AddScoped<EventService>();
 services.AddScoped<TaskService>();
+services.AddScoped<SyncFeedService>();
+services.AddScoped<SyncMutationService>();
+services.Configure<SyncOptions>(configuration.GetSection(SyncOptions.Section));
+services.AddSingleton<RealtimeHub>();
+if (configuration.GetValue("Sync:BackgroundServices", defaultValue: true))
+{
+    services.AddHostedService<RealtimeBroadcaster>();
+    services.AddHostedService<SyncRetentionService>();
+}
 
 services.ConfigureHttpJsonOptions(o =>
 {
@@ -55,6 +65,20 @@ services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
     {
         bearer.MapInboundClaims = false;
         bearer.TokenValidationParameters = jwt.Value.ValidationParameters();
+        bearer.Events = new JwtBearerEvents
+        {
+            // WebSocket clients in browsers cannot send headers: the token comes in the query.
+            OnMessageReceived = context =>
+            {
+                if (context.HttpContext.Request.Path.StartsWithSegments(RealtimeEndpoints.Path, StringComparison.Ordinal)
+                    && context.Request.Query.TryGetValue("access_token", out var token))
+                {
+                    context.Token = token;
+                }
+
+                return Task.CompletedTask;
+            },
+        };
     });
 services.AddAuthorization();
 
@@ -86,6 +110,7 @@ if (app.Configuration.GetValue("ForwardedHeaders:Enabled", defaultValue: false))
 }
 
 app.UseApiErrors();
+app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30) });
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -114,6 +139,8 @@ signedIn.MapCalendars();
 signedIn.MapCategories();
 signedIn.MapEvents();
 signedIn.MapTasks();
+signedIn.MapSync();
+api.MapRealtime();
 
 await app.RunAsync().ConfigureAwait(false);
 return 0;

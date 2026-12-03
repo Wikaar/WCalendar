@@ -4,8 +4,16 @@
 	encode zstd gzip
 
 	# API and realtime WebSocket.
-	reverse_proxy /api/* api:8080
+	handle /api/* {
+		reverse_proxy api:8080
+	}
 
-	# The Flutter web client is served here from Phase 1 on.
-	respond / "WCalendar API is running. Web client not deployed yet." 200
+	# The Flutter web client: unpack wcalendar-web-X.Y.Z.zip from the release
+	# into infra/web. Unknown paths (/verify-email, /reset-password, /calendar…)
+	# fall back to index.html so the client routes them.
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
 }

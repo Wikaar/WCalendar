@@ -15,6 +15,7 @@ import '../calendar/application/calendar_controller.dart';
 import '../calendar/domain/calendar_navigation.dart';
 import '../calendar/presentation/calendar_page.dart';
 import '../reminders/application/notifications.dart';
+import '../sync/presentation/account_section.dart';
 import '../updates/application/update_controller.dart';
 
 /// Top-level sections; order equals the router's shell branch order.
@@ -317,7 +318,7 @@ class _Sidebar extends ConsumerWidget {
               const Divider(),
               const Padding(
                 padding: EdgeInsets.all(WTokens.space4),
-                child: SyncStatusBadge(status: SyncStatus.localOnly),
+                child: AccountSyncBadge(),
               ),
             ],
           ),

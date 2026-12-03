@@ -482,7 +482,7 @@ public sealed class EventService(WCalendarDbContext db, Access access, TimeProvi
         }
     }
 
-    private void Touch(CalendarEvent e, Guid userId)
+    internal void Touch(CalendarEvent e, Guid userId)
     {
         e.UpdatedByUserId = userId;
         Versions.Touch(e, Now);
@@ -544,7 +544,12 @@ public sealed class EventService(WCalendarDbContext db, Access access, TimeProvi
     };
 
     /// <summary>Applies the fields present in <paramref name="body"/> and validates the result.</summary>
-    private async Task ApplyAsync(CalendarEvent e, Patch body, Guid userId, bool isNew, CancellationToken ct)
+    /// <param name="sync">
+    /// Row-level sync (POST /sync/mutations): an unchanged <c>categoryId</c> is kept as is (it may
+    /// belong to another member), and a category that no longer exists keeps the snapshot sent by
+    /// the client instead of failing a mutation that was queued offline.
+    /// </param>
+    internal async Task ApplyAsync(CalendarEvent e, Patch body, Guid userId, bool isNew, CancellationToken ct, bool sync = false)
     {
         if (isNew || body.Has("title"))
         {
@@ -591,10 +596,21 @@ public sealed class EventService(WCalendarDbContext db, Access access, TimeProvi
             e.ColorOverrideHex = body.Color("colorOverrideHex");
         }
 
-        if (body.Has("categoryId"))
+        if (body.Has("categoryId") && !(sync && !isNew && body.GetGuid("categoryId") == e.CategoryId))
         {
             var categoryId = body.GetGuid("categoryId");
-            if (categoryId == null)
+            var category = categoryId == null
+                ? null
+                : await db.Categories.AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.Id == categoryId && c.UserId == userId && c.DeletedAt == null, ct)
+                    .ConfigureAwait(false);
+            if (sync && categoryId != null && category == null)
+            {
+                e.CategoryId = null;
+                e.CategoryName = body.Text("categoryName", 60);
+                e.CategoryColorHex = body.Color("categoryColorHex");
+            }
+            else if (categoryId == null)
             {
                 e.CategoryId = null;
                 e.CategoryName = null;
@@ -602,9 +618,11 @@ public sealed class EventService(WCalendarDbContext db, Access access, TimeProvi
             }
             else
             {
-                var category = await db.Categories.AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.Id == categoryId && c.UserId == userId && c.DeletedAt == null, ct)
-                    .ConfigureAwait(false) ?? throw ApiException.Invalid("categoryId", "Unknown category.");
+                if (category == null)
+                {
+                    throw ApiException.Invalid("categoryId", "Unknown category.");
+                }
+
                 e.CategoryId = category.Id;
                 e.CategoryName = category.Name;
                 e.CategoryColorHex = category.ColorHex;

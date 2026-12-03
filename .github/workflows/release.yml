@@ -1,6 +1,7 @@
 name: Release
 
-# Publishes a GitHub Release with the Android APK and the Windows installer.
+# Publishes a GitHub Release with the Android APK, the Windows installer and
+# the web build (served by infra/Caddyfile).
 # Two ways to start it (see docs/RELEASING.md):
 #   1. Push an annotated tag `vMAJOR.MINOR.PATCH`; the tag message becomes the
 #      release notes shown in the app ("Что нового").
@@ -146,10 +147,39 @@ jobs:
           path: ${{ runner.temp }}/out/*.exe
           if-no-files-found: error
 
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    needs: meta
+    defaults:
+      run:
+        working-directory: apps/client
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: >-
+          flutter build web --release --no-web-resources-cdn
+          --build-name=${{ needs.meta.outputs.version }}
+          --build-number=${{ needs.meta.outputs.build_number }}
+      - name: Package
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          (cd build/web && zip -qr "$RUNNER_TEMP/out/wcalendar-web-${{ needs.meta.outputs.version }}.zip" .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: ${{ runner.temp }}/out/*.zip
+          if-no-files-found: error
+
   publish:
     name: Publish release
     runs-on: ubuntu-latest
-    needs: [meta, android, windows]
+    needs: [meta, android, windows, web]
     permissions:
       contents: write
     steps:
