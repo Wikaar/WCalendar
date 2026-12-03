@@ -3,6 +3,19 @@
 {$WCALENDAR_DOMAIN} {
 	encode zstd gzip
 
+	# Security headers for the web client (the API sets its own as well).
+	# The CSP allows only this origin; 'wasm-unsafe-eval' is needed by the
+	# Flutter web engine (CanvasKit/Skwasm are served locally, no CDN).
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' wss: https:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
 	# API and realtime WebSocket.
 	handle /api/* {
 		reverse_proxy api:8080

@@ -16,3 +16,5 @@ TestResults/
 
 # Web client build unpacked from a release (served by Caddy)
 infra/web/
+infra/backups/
+infra/backups-test/
