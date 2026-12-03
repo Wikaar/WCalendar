@@ -27,13 +27,16 @@ class MiniMonthCalendar extends StatefulWidget {
 }
 
 class _MiniMonthCalendarState extends State<MiniMonthCalendar> {
-  late DateTime _month = DateTime(widget.selected.year, widget.selected.month);
+  late DateTime _month = DateTime.utc(
+    widget.selected.year,
+    widget.selected.month,
+  );
 
   @override
   void didUpdateWidget(MiniMonthCalendar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!CalendarNavigation.isSameDay(oldWidget.selected, widget.selected)) {
-      _month = DateTime(widget.selected.year, widget.selected.month);
+      _month = DateTime.utc(widget.selected.year, widget.selected.month);
     }
   }
 

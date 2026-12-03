@@ -146,8 +146,8 @@ class _Gallery extends StatelessWidget {
             child: Column(
               children: [
                 MiniMonthCalendar(
-                  selected: DateTime(2026, 12, 15),
-                  today: DateTime(2026, 12, 3),
+                  selected: DateTime.utc(2026, 12, 15),
+                  today: DateTime.utc(2026, 12, 3),
                   onSelected: (_) {},
                 ),
                 const SizedBox(

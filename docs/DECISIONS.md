@@ -38,3 +38,18 @@ Requested by the product owner. Release = tag `vX.Y.Z`; `release.yml` publishes 
 - Control height: 48 px on Android, 40 px on desktop/web (design system).
 - Compact layout navigation is Day / Week / Month / Tasks / More (UX spec); Reminders, Shared calendars and Settings are under More.
 - Calendar keyboard shortcuts on desktop: ←/→ period, T today, D/W/M/Y view.
+
+## D11 — Local calendar data and time handling — Phase 2
+- Local storage is Drift over SQLite (native on Android/Windows; on the web `sqlite3.wasm` + `drift_worker.js`, committed in `apps/client/web/` and pinned to sqlite3 3.9.2 / drift 2.35.4, so nothing is fetched from a CDN). Every table carries the sync columns (`version`, `deleted_at`, `is_dirty`) so Phase 4 sync can start from the existing rows; deletes are tombstones.
+- The UI works with naive wall values (`DateTime.utc(...)` used as "date + time on the clock", no zone). `ZoneConverter` converts them to instants in the display zone (device zone via `flutter_timezone`). Timed events store UTC instants plus `timezone_id`; all-day events store ISO dates with an exclusive end; reminders and recurrence are evaluated in the event's zone, so DST shifts keep wall times.
+- Recurrence: the RRULE subset DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, BYDAY (weekly), COUNT or UNTIL. Monthly/yearly rules skip months without the start day (31st, 29 February), as RFC 5545 does. The series start is always the first instance.
+- Edit scopes: "this event" writes an override row (or an exclusion when deleting); "this and following" ends the series (COUNT split or UNTIL just before the split) and starts a new one, moving later overrides only when timing is unchanged; "all events" edits the master and drops overrides/exclusions when the timing or rule changed (their instance keys would no longer match).
+- Drag/resize of a recurring instance moves that instance only (override); the scope dialog is only shown in the editor. This keeps a slip of the mouse from rewriting a whole series.
+- Undo: each mutation records the previous rows in a `Journal` and returns an undo action that writes them back (creations are undone as tombstones). Shown as a snackbar "Отменить".
+- Riverpod 3 pauses stream providers nobody listens to; one-shot reads therefore query the repository (`calendars()`), not `provider.future`.
+
+## D12 — Local reminders — Phase 2
+- Android/Windows: `flutter_local_notifications` with `zonedSchedule`. The schedule is rebuilt (cancel all, schedule again) on every data change and on start, for the next 30 days and at most 100 notifications (Android caps pending alarms per app). Android uses exact alarms when allowed (`USE_EXACT_ALARM` on 13+, `SCHEDULE_EXACT_ALARM` before), otherwise inexact; notification permission is requested only when the user first saves an event with a reminder.
+- All-day events remind relative to 09:00 of their first day.
+- Web: browser notifications only while a WCalendar tab is open (a timer checks every 20 s); there is no push server before Phase 4+. The Reminders screen says so.
+- "Notifications on this device" is a device setting (not synced).

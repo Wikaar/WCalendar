@@ -49,6 +49,21 @@ abstract final class CategoryColors {
     return darken ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
   }
 
+  /// `#RRGGBB` (alpha dropped), the storage format of all colors.
+  static String toHex(Color c) {
+    String two(double v) =>
+        (v * 255).round().clamp(0, 255).toRadixString(16).padLeft(2, '0');
+    return '#${two(c.r)}${two(c.g)}${two(c.b)}'.toUpperCase();
+  }
+
+  /// Parses `#RRGGBB`; returns null for anything else.
+  static Color? fromHex(String? hex) {
+    if (hex == null) return null;
+    final match = RegExp(r'^#?([0-9a-fA-F]{6})$').firstMatch(hex.trim());
+    if (match == null) return null;
+    return Color(0xFF000000 | int.parse(match.group(1)!, radix: 16));
+  }
+
   /// Soft background tint for event blocks and chips. Text on it always uses
   /// the theme's text colors, never the category color.
   static Color tint(Color category, Color surface, {required bool dark}) =>
