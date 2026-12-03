@@ -1,43 +1,49 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/calendar/presentation/calendar_page.dart';
+import '../../features/placeholders/placeholder_pages.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/shell/app_shell.dart';
 
 abstract final class AppRoutes {
   static const calendar = '/calendar';
   static const tasks = '/tasks';
+  static const reminders = '/reminders';
+  static const shared = '/shared';
   static const settings = '/settings';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  GoRoute route(String path, GoRouterWidgetBuilder builder) =>
+      GoRoute(path: path, builder: builder);
+
   final router = GoRouter(
     initialLocation: AppRoutes.calendar,
     routes: [
+      // Branch order must match ShellSection.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
         branches: [
-          for (final (path, section) in const [
-            (AppRoutes.calendar, ShellSection.calendar),
-            (AppRoutes.tasks, ShellSection.tasks),
-          ])
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: path,
-                  builder: (context, state) =>
-                      SectionPlaceholder(section: section),
-                ),
-              ],
-            ),
+          StatefulShellBranch(
+            routes: [route(AppRoutes.calendar, (_, _) => const CalendarPage())],
+          ),
+          StatefulShellBranch(
+            routes: [route(AppRoutes.tasks, (_, _) => const TasksPage())],
+          ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: AppRoutes.settings,
-                builder: (context, state) => const SettingsPage(),
-              ),
+              route(AppRoutes.reminders, (_, _) => const RemindersPage()),
             ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              route(AppRoutes.shared, (_, _) => const SharedCalendarsPage()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [route(AppRoutes.settings, (_, _) => const SettingsPage())],
           ),
         ],
       ),

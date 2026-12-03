@@ -28,3 +28,13 @@ Android and Windows builds are verified in CI (`android` and `windows` jobs), no
 
 ## D9 — In-app updates from GitHub Releases — Phase 0
 Requested by the product owner. Release = tag `vX.Y.Z`; `release.yml` publishes a signed APK and an Inno Setup installer. The client checks `releases/latest` of the repository passed via `--dart-define=WCAL_UPDATE_REPO` (no hard-coded URL; dev builds have updates disabled). Downloads are verified by size and the SHA-256 digest GitHub publishes. Android installs via `ACTION_VIEW` + FileProvider (`REQUEST_INSTALL_PACKAGES`); only files from the app's own `cache/updates` may be installed. Windows installs per user (no UAC), so a silent installer replaces the running app. Automatic check on start is a user setting (default on) because it contacts GitHub — this is the one documented exception to "no third-party requests by default". Android `applicationId` is `io.github.wikaar.wcalendar` and must never change.
+
+## D10 — Design system implementation — Phase 1
+- Tokens live in `apps/client/lib/core/theme/tokens.dart`; `test/core/theme/tokens_test.dart` compares them with `design/tokens.json`, so the two cannot drift (single palette rule).
+- Semantic colors without a token (danger, success, warning) are taken from category colors (Important, Personal, Meeting) and contrast-adjusted to 4.5:1; no extra palette.
+- Category stripes are contrast-adjusted to 3:1 on the current surface (`CategoryColors.stripe`), which also applies to future custom colors.
+- Inter (Regular/Medium/SemiBold/Bold, OFL) is bundled in `assets/fonts/inter`; tests load it via `test/flutter_test_config.dart`, so widget and golden tests use production text metrics.
+- Golden tests (`test/goldens`) allow 0.5 % differing pixels to absorb anti-aliasing differences between machines. Regenerate with `flutter test --update-goldens test/goldens` after intended visual changes.
+- Control height: 48 px on Android, 40 px on desktop/web (design system).
+- Compact layout navigation is Day / Week / Month / Tasks / More (UX spec); Reminders, Shared calendars and Settings are under More.
+- Calendar keyboard shortcuts on desktop: ←/→ period, T today, D/W/M/Y view.

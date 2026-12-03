@@ -78,6 +78,8 @@ List<Override> updateOverrides({
 ];
 
 Future<void> openSettings(WidgetTester tester) async {
+  await tester.tap(find.text('Ещё'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Настройки'));
   await tester.pumpAndSettle();
 }

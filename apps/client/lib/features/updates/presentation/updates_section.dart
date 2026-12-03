@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/components.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/update_controller.dart';
 
@@ -11,20 +12,13 @@ class UpdatesSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final controller = ref.read(updateControllerProvider.notifier);
     final version = ref.watch(currentVersionProvider).value;
     final hasRepository = ref.watch(updateRepositoryProvider).isNotEmpty;
     final platform = ref.watch(updateInstallerProvider).platform;
 
     final children = <Widget>[
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Text(
-          l10n.settingsUpdatesTitle,
-          style: theme.textTheme.titleMedium,
-        ),
-      ),
+      SectionHeader(l10n.settingsUpdatesTitle),
       if (version != null)
         ListTile(title: Text(l10n.updatesCurrentVersion(version.toString()))),
     ];
