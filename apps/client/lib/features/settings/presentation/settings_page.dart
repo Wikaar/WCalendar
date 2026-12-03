@@ -6,6 +6,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../ics/presentation/import_export_section.dart';
 import '../../reminders/presentation/reminders_page.dart';
 import '../../sync/presentation/account_section.dart';
 import '../../updates/presentation/updates_section.dart';
@@ -39,6 +40,8 @@ class SettingsPage extends StatelessWidget {
                   CalendarsSection(),
                   Divider(),
                   CategoriesSection(),
+                  Divider(),
+                  ImportExportSection(),
                   Divider(),
                   NotificationStatusSection(),
                   Divider(),
