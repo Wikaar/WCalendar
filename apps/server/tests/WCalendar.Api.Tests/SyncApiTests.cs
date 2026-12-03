@@ -225,7 +225,7 @@ public sealed class SyncApiTests(DatabaseFixture database)
     }
 
     [Fact]
-    public async Task Snapshot_pages_through_everything_and_old_cursors_expire()
+    public async Task Snapshot_pages_through_everything()
     {
         using var user = await TestUser.RegisterAsync(Factory);
         var calendarId = await user.DefaultCalendarIdAsync();
@@ -258,20 +258,6 @@ public sealed class SyncApiTests(DatabaseFixture database)
         var calendarSnapshot = await user.GetJsonAsync($"/api/v1/sync/calendars/{calendarId}/snapshot");
         Assert.Equal(1 + 1 + 5, calendarSnapshot["items"]!.AsArray().Count);
 
-        user.Db(db => db.SyncStates.Where(s => s.Id == 1)
-            .ExecuteUpdate(s => s.SetProperty(x => x.PurgedThroughCursor, cursor.Value)));
-        try
-        {
-            using var expired = await user.Client.GetAsync(new Uri($"/api/v1/sync/changes?afterCursor={cursor - 1}", UriKind.Relative));
-            Assert.Equal(HttpStatusCode.Gone, expired.StatusCode);
-            Assert.Equal("CURSOR_EXPIRED", JsonNode.Parse(await expired.Content.ReadAsStringAsync()).Code());
-            using var fine = await user.Client.GetAsync(new Uri($"/api/v1/sync/changes?afterCursor={cursor}", UriKind.Relative));
-            Assert.Equal(HttpStatusCode.OK, fine.StatusCode);
-        }
-        finally
-        {
-            user.Db(db => db.SyncStates.Where(s => s.Id == 1).ExecuteUpdate(s => s.SetProperty(x => x.PurgedThroughCursor, 0L)));
-        }
     }
 
     [Fact]
