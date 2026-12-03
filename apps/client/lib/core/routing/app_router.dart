@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/calendar/presentation/calendar_page.dart';
 import '../../features/placeholders/placeholder_pages.dart';
+import '../../features/reminders/presentation/reminders_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/shell/app_shell.dart';
+import '../../features/tasks/presentation/tasks_page.dart';
 
 abstract final class AppRoutes {
   static const calendar = '/calendar';

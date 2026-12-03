@@ -9,9 +9,12 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/components.dart';
 import '../../core/widgets/w_logo.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../core/theme/category_colors.dart';
+import '../../data/providers.dart';
 import '../calendar/application/calendar_controller.dart';
 import '../calendar/domain/calendar_navigation.dart';
-import '../calendar/presentation/calendar_labels.dart';
+import '../calendar/presentation/calendar_page.dart';
+import '../reminders/application/notifications.dart';
 import '../updates/application/update_controller.dart';
 
 /// Top-level sections; order equals the router's shell branch order.
@@ -79,18 +82,14 @@ class _AppShellState extends ConsumerState<AppShell> {
     initialLocation: section.index == _shell.currentIndex,
   );
 
-  void _create() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).createComingSoon)),
-      );
-  }
+  void _create() => createEventForFocusedDay(context, ref);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     _listenForUpdates(l10n);
+    // Keeps OS notifications in sync with the database while the app runs.
+    ref.watch(reminderControllerProvider);
 
     return switch (LayoutSize.of(MediaQuery.sizeOf(context).width)) {
       LayoutSize.wide => Scaffold(
@@ -170,7 +169,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 }
 
-class _Sidebar extends StatelessWidget {
+class _Sidebar extends ConsumerWidget {
   const _Sidebar({
     required this.current,
     required this.onSelect,
@@ -182,10 +181,43 @@ class _Sidebar extends StatelessWidget {
   final VoidCallback onCreate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = WColors.of(context);
+    final calendars = ref.watch(calendarsProvider).value ?? const [];
+    final categories = ref.watch(categoriesProvider).value ?? const [];
+    final repo = ref.read(calendarRepositoryProvider);
+
+    Widget dotRow(Color color, String label, {Widget? leading}) => Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: WTokens.space3,
+        vertical: WTokens.space1 + 2,
+      ),
+      child: Row(
+        children: [
+          ?leading,
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: colors.stripe(color),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: WTokens.space3),
+          Expanded(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: colors.palette.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
 
     return SizedBox(
       width: WTokens.sidebarWidth,
@@ -239,32 +271,45 @@ class _Sidebar extends StatelessWidget {
                         selected: current == s,
                         onTap: () => onSelect(s),
                       ),
+                    SectionHeader(l10n.sidebarCalendars),
+                    for (final c in calendars.where((c) => !c.isArchived))
+                      InkWell(
+                        borderRadius: BorderRadius.circular(
+                          WTokens.radiusEvent,
+                        ),
+                        onTap: () =>
+                            repo.setCalendarVisible(c.id, !c.isVisible),
+                        child: Semantics(
+                          checked: c.isVisible,
+                          label: l10n.calendarVisible(c.name),
+                          excludeSemantics: true,
+                          child: dotRow(
+                            CategoryColors.fromHex(c.colorHex) ??
+                                WCategory.work.color,
+                            c.name,
+                            leading: Padding(
+                              padding: const EdgeInsets.only(
+                                right: WTokens.space2,
+                              ),
+                              child: Icon(
+                                c.isVisible
+                                    ? Icons.check_box
+                                    : Icons.check_box_outline_blank,
+                                size: 18,
+                                color: c.isVisible
+                                    ? colors.palette.primary
+                                    : colors.palette.textMuted,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     SectionHeader(l10n.sidebarCategories),
-                    for (final category in WCategory.values)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: WTokens.space3,
-                          vertical: WTokens.space1 + 2,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                color: colors.stripe(category.color),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: WTokens.space3),
-                            Text(
-                              category.label(l10n),
-                              style: theme.textTheme.bodyMedium!.copyWith(
-                                color: colors.palette.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
+                    for (final category in categories)
+                      dotRow(
+                        CategoryColors.fromHex(category.colorHex) ??
+                            WCategory.work.color,
+                        category.name,
                       ),
                   ],
                 ),

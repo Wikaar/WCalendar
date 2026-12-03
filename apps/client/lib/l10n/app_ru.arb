@@ -144,10 +144,6 @@
   "@navMore": {
     "description": "Mobile bottom navigation: more destinations."
   },
-  "actionCreate": "Создать",
-  "@actionCreate": {
-    "description": "Primary create button."
-  },
   "actionCreateEvent": "Создать событие",
   "@actionCreateEvent": {
     "description": "Create event button / tooltip."
@@ -224,23 +220,11 @@
   "@agendaEmpty": {
     "description": "Agenda empty state."
   },
-  "timelineComingTitle": "Шкала времени появится в следующей версии",
-  "@timelineComingTitle": {
-    "description": "Calendar placeholder title until Phase 2."
-  },
-  "timelineComingBody": "Сейчас можно переключать виды и даты. События, создание и редактирование — следующий шаг.",
-  "@timelineComingBody": {
-    "description": "Calendar placeholder body."
-  },
-  "createComingSoon": "Создание событий появится в следующей версии.",
-  "@createComingSoon": {
-    "description": "Snackbar for create button before Phase 2."
-  },
   "tasksEmptyTitle": "Задач пока нет",
   "@tasksEmptyTitle": {
     "description": "Tasks placeholder."
   },
-  "tasksEmptyBody": "Список задач появится в следующих версиях.",
+  "tasksEmptyBody": "Добавьте задачу в строке выше.",
   "@tasksEmptyBody": {
     "description": "Tasks placeholder."
   },
@@ -248,7 +232,7 @@
   "@remindersEmptyTitle": {
     "description": "Reminders placeholder."
   },
-  "remindersEmptyBody": "Напоминания о событиях появятся вместе с событиями.",
+  "remindersEmptyBody": "Добавьте напоминание в событии, и оно появится здесь.",
   "@remindersEmptyBody": {
     "description": "Reminders placeholder."
   },
@@ -317,5 +301,698 @@
         "type": "String"
       }
     }
+  },
+  "actionAdd": "Добавить",
+  "@actionAdd": {
+    "description": "UI text."
+  },
+  "actionCancel": "Отмена",
+  "@actionCancel": {
+    "description": "UI text."
+  },
+  "actionClose": "Закрыть",
+  "@actionClose": {
+    "description": "UI text."
+  },
+  "actionDelete": "Удалить",
+  "@actionDelete": {
+    "description": "UI text."
+  },
+  "actionDuplicate": "Дублировать",
+  "@actionDuplicate": {
+    "description": "UI text."
+  },
+  "actionEdit": "Изменить",
+  "@actionEdit": {
+    "description": "UI text."
+  },
+  "actionRemove": "Убрать",
+  "@actionRemove": {
+    "description": "UI text."
+  },
+  "actionSave": "Сохранить",
+  "@actionSave": {
+    "description": "UI text."
+  },
+  "actionUndo": "Отменить",
+  "@actionUndo": {
+    "description": "UI text."
+  },
+  "addReminder": "Добавить напоминание",
+  "@addReminder": {
+    "description": "UI text."
+  },
+  "allDay": "Весь день",
+  "@allDay": {
+    "description": "UI text."
+  },
+  "allDayReminderHint": "Для событий на весь день время отсчитывается от 9:00 первого дня.",
+  "@allDayReminderHint": {
+    "description": "UI text."
+  },
+  "allDayShort": "Весь\nдень",
+  "@allDayShort": {
+    "description": "UI text."
+  },
+  "calendarAdd": "Новый календарь",
+  "@calendarAdd": {
+    "description": "UI text."
+  },
+  "calendarArchive": "В архиве (скрыт и недоступен для новых событий)",
+  "@calendarArchive": {
+    "description": "UI text."
+  },
+  "calendarArchived": "В архиве",
+  "@calendarArchived": {
+    "description": "UI text."
+  },
+  "calendarDefault": "Календарь по умолчанию",
+  "@calendarDefault": {
+    "description": "UI text."
+  },
+  "calendarDeleteBody": "Календарь «{name}» и все его события будут удалены.",
+  "@calendarDeleteBody": {
+    "description": "UI text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarDeleteTitle": "Удалить календарь?",
+  "@calendarDeleteTitle": {
+    "description": "UI text."
+  },
+  "calendarDeleted": "Календарь удалён",
+  "@calendarDeleted": {
+    "description": "UI text."
+  },
+  "calendarEdit": "Изменить календарь",
+  "@calendarEdit": {
+    "description": "UI text."
+  },
+  "calendarVisible": "Показывать календарь «{name}»",
+  "@calendarVisible": {
+    "description": "UI text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryAdd": "Новая категория",
+  "@categoryAdd": {
+    "description": "UI text."
+  },
+  "categoryDeleted": "Категория удалена",
+  "@categoryDeleted": {
+    "description": "UI text."
+  },
+  "categoryEdit": "Изменить категорию",
+  "@categoryEdit": {
+    "description": "UI text."
+  },
+  "categoryNone": "Без категории",
+  "@categoryNone": {
+    "description": "UI text."
+  },
+  "categorySaved": "Категория сохранена",
+  "@categorySaved": {
+    "description": "UI text."
+  },
+  "colorFromCategory": "Как у категории",
+  "@colorFromCategory": {
+    "description": "UI text."
+  },
+  "colorNamed": "Цвет «{name}»",
+  "@colorNamed": {
+    "description": "UI text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultCalendarName": "Личный",
+  "@defaultCalendarName": {
+    "description": "UI text."
+  },
+  "deleteEventBody": "Событие «{title}» будет удалено.",
+  "@deleteEventBody": {
+    "description": "UI text.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteEventTitle": "Удалить событие?",
+  "@deleteEventTitle": {
+    "description": "UI text."
+  },
+  "durationDays": "{count} дн.",
+  "@durationDays": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{count} ч",
+  "@durationHours": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} ч {minutes} мин",
+  "@durationHoursMinutes": {
+    "description": "UI text.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count} мин",
+  "@durationMinutes": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editEventTitle": "Изменить событие",
+  "@editEventTitle": {
+    "description": "UI text."
+  },
+  "errorEndBeforeStart": "Окончание должно быть позже начала.",
+  "@errorEndBeforeStart": {
+    "description": "UI text."
+  },
+  "errorInvalidUrl": "Введите адрес, начинающийся с http:// или https://",
+  "@errorInvalidUrl": {
+    "description": "UI text."
+  },
+  "errorNameRequired": "Введите название.",
+  "@errorNameRequired": {
+    "description": "UI text."
+  },
+  "errorTitleRequired": "Введите название.",
+  "@errorTitleRequired": {
+    "description": "UI text."
+  },
+  "errorUntilBeforeStart": "Дата окончания повторов раньше начала события.",
+  "@errorUntilBeforeStart": {
+    "description": "UI text."
+  },
+  "eventCreated": "Событие создано",
+  "@eventCreated": {
+    "description": "UI text."
+  },
+  "eventDeleted": "Событие удалено",
+  "@eventDeleted": {
+    "description": "UI text."
+  },
+  "eventMoved": "Событие перенесено",
+  "@eventMoved": {
+    "description": "UI text."
+  },
+  "eventSaved": "Событие сохранено",
+  "@eventSaved": {
+    "description": "UI text."
+  },
+  "eventsCount": "{count, plural, =0{нет событий} one{{count} событие} few{{count} события} other{{count} событий}}",
+  "@eventsCount": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldCalendar": "Календарь",
+  "@fieldCalendar": {
+    "description": "UI text."
+  },
+  "fieldCategory": "Категория",
+  "@fieldCategory": {
+    "description": "UI text."
+  },
+  "fieldColor": "Цвет",
+  "@fieldColor": {
+    "description": "UI text."
+  },
+  "fieldDescription": "Описание",
+  "@fieldDescription": {
+    "description": "UI text."
+  },
+  "fieldDue": "Срок",
+  "@fieldDue": {
+    "description": "UI text."
+  },
+  "fieldEnd": "Конец",
+  "@fieldEnd": {
+    "description": "UI text."
+  },
+  "fieldLocation": "Место",
+  "@fieldLocation": {
+    "description": "UI text."
+  },
+  "fieldName": "Название",
+  "@fieldName": {
+    "description": "UI text."
+  },
+  "fieldNotes": "Заметки",
+  "@fieldNotes": {
+    "description": "UI text."
+  },
+  "fieldPriority": "Приоритет",
+  "@fieldPriority": {
+    "description": "UI text."
+  },
+  "fieldReminders": "Напоминания",
+  "@fieldReminders": {
+    "description": "UI text."
+  },
+  "fieldRepeat": "Повтор",
+  "@fieldRepeat": {
+    "description": "UI text."
+  },
+  "fieldStart": "Начало",
+  "@fieldStart": {
+    "description": "UI text."
+  },
+  "fieldStatus": "Статус",
+  "@fieldStatus": {
+    "description": "UI text."
+  },
+  "fieldTitle": "Название",
+  "@fieldTitle": {
+    "description": "UI text."
+  },
+  "fieldUrl": "Ссылка",
+  "@fieldUrl": {
+    "description": "UI text."
+  },
+  "hasEvents": "есть события",
+  "@hasEvents": {
+    "description": "UI text."
+  },
+  "intervalDecrease": "Меньше",
+  "@intervalDecrease": {
+    "description": "UI text."
+  },
+  "intervalIncrease": "Больше",
+  "@intervalIncrease": {
+    "description": "UI text."
+  },
+  "minutesShort": "{count} мин",
+  "@minutesShort": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monday": "Понедельник",
+  "@monday": {
+    "description": "UI text."
+  },
+  "moreActions": "Ещё действия",
+  "@moreActions": {
+    "description": "UI text."
+  },
+  "moreCount": "ещё {count}",
+  "@moreCount": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newEventTitle": "Новое событие",
+  "@newEventTitle": {
+    "description": "UI text."
+  },
+  "noCalendar": "Без календаря",
+  "@noCalendar": {
+    "description": "UI text."
+  },
+  "notificationsAllow": "Разрешить",
+  "@notificationsAllow": {
+    "description": "UI text."
+  },
+  "notificationsDenied": "Уведомления запрещены. Разрешите их в настройках системы или браузера.",
+  "@notificationsDenied": {
+    "description": "UI text."
+  },
+  "notificationsGranted": "Уведомления включены. Напоминания придут, даже если приложение закрыто.",
+  "@notificationsGranted": {
+    "description": "UI text."
+  },
+  "notificationsNotDetermined": "Разрешите уведомления, чтобы получать напоминания.",
+  "@notificationsNotDetermined": {
+    "description": "UI text."
+  },
+  "notificationsOnDevice": "Уведомления на этом устройстве",
+  "@notificationsOnDevice": {
+    "description": "UI text."
+  },
+  "notificationsTitle": "Уведомления",
+  "@notificationsTitle": {
+    "description": "UI text."
+  },
+  "notificationsUnsupported": "На этой платформе уведомления пока не поддерживаются.",
+  "@notificationsUnsupported": {
+    "description": "UI text."
+  },
+  "notificationsWebOpenTab": "Уведомления включены. В браузере напоминания приходят, пока открыта вкладка WCalendar.",
+  "@notificationsWebOpenTab": {
+    "description": "UI text."
+  },
+  "pickDate": "Выбрать дату",
+  "@pickDate": {
+    "description": "UI text."
+  },
+  "priorityHigh": "Высокий",
+  "@priorityHigh": {
+    "description": "UI text."
+  },
+  "priorityLow": "Низкий",
+  "@priorityLow": {
+    "description": "UI text."
+  },
+  "priorityNormal": "Обычный",
+  "@priorityNormal": {
+    "description": "UI text."
+  },
+  "recurringEvent": "повторяется",
+  "@recurringEvent": {
+    "description": "UI text."
+  },
+  "reminderAtStart": "В момент начала",
+  "@reminderAtStart": {
+    "description": "UI text."
+  },
+  "reminderDays": "За {count} дн.",
+  "@reminderDays": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderHours": "За {count} ч",
+  "@reminderHours": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderMinutes": "За {count} мин",
+  "@reminderMinutes": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderNone": "Без напоминания",
+  "@reminderNone": {
+    "description": "UI text."
+  },
+  "reminderWeeks": "За {count} нед.",
+  "@reminderWeeks": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersUpcoming": "Ближайшие 30 дней",
+  "@remindersUpcoming": {
+    "description": "UI text."
+  },
+  "reorder": "Перетащите, чтобы изменить порядок",
+  "@reorder": {
+    "description": "UI text."
+  },
+  "repeatCountLabel": "Количество повторов",
+  "@repeatCountLabel": {
+    "description": "UI text."
+  },
+  "repeatDaily": "{count, plural, one{Каждый {count} день} few{Каждые {count} дня} other{Каждые {count} дней}}",
+  "@repeatDaily": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatWeekly": "{count, plural, one{Каждую {count} неделю} few{Каждые {count} недели} other{Каждые {count} недель}}",
+  "@repeatWeekly": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatMonthly": "{count, plural, one{Каждый {count} месяц} few{Каждые {count} месяца} other{Каждые {count} месяцев}}",
+  "@repeatMonthly": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatYearly": "{count, plural, one{Каждый {count} год} few{Каждые {count} года} other{Каждые {count} лет}}",
+  "@repeatYearly": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEnds": "Окончание повторов",
+  "@repeatEnds": {
+    "description": "UI text."
+  },
+  "repeatEndsAfter": "Количество",
+  "@repeatEndsAfter": {
+    "description": "UI text."
+  },
+  "repeatEndsNever": "Никогда",
+  "@repeatEndsNever": {
+    "description": "UI text."
+  },
+  "repeatEndsOn": "Дата",
+  "@repeatEndsOn": {
+    "description": "UI text."
+  },
+  "repeatNone": "Не повторяется",
+  "@repeatNone": {
+    "description": "UI text."
+  },
+  "repeatTimes": "{count, plural, one{{count} раз} few{{count} раза} other{{count} раз}}",
+  "@repeatTimes": {
+    "description": "UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatUntil": "до {date}",
+  "@repeatUntil": {
+    "description": "UI text.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeAll": "Все события серии",
+  "@scopeAll": {
+    "description": "UI text."
+  },
+  "scopeDeleteTitle": "Удалить повторяющееся событие",
+  "@scopeDeleteTitle": {
+    "description": "UI text."
+  },
+  "scopeEditTitle": "Изменить повторяющееся событие",
+  "@scopeEditTitle": {
+    "description": "UI text."
+  },
+  "scopeFollowing": "Это и последующие события",
+  "@scopeFollowing": {
+    "description": "UI text."
+  },
+  "scopeThis": "Только это событие",
+  "@scopeThis": {
+    "description": "UI text."
+  },
+  "settingsCalendarTitle": "Календарь",
+  "@settingsCalendarTitle": {
+    "description": "UI text."
+  },
+  "settingsCalendarsTitle": "Мои календари",
+  "@settingsCalendarsTitle": {
+    "description": "UI text."
+  },
+  "settingsDefaultReminder": "Напоминание для новых событий",
+  "@settingsDefaultReminder": {
+    "description": "UI text."
+  },
+  "settingsGrid": "Линии сетки",
+  "@settingsGrid": {
+    "description": "UI text."
+  },
+  "settingsSnap": "Шаг перетаскивания",
+  "@settingsSnap": {
+    "description": "UI text."
+  },
+  "settingsUse24h": "24-часовой формат времени",
+  "@settingsUse24h": {
+    "description": "UI text."
+  },
+  "settingsVisibleHours": "Видимые часы дня",
+  "@settingsVisibleHours": {
+    "description": "UI text."
+  },
+  "settingsWeekStart": "Первый день недели",
+  "@settingsWeekStart": {
+    "description": "UI text."
+  },
+  "sidebarCalendars": "Календари",
+  "@sidebarCalendars": {
+    "description": "UI text."
+  },
+  "statusCancelled": "Отменено",
+  "@statusCancelled": {
+    "description": "UI text."
+  },
+  "statusConfirmed": "Подтверждено",
+  "@statusConfirmed": {
+    "description": "UI text."
+  },
+  "statusTentative": "Под вопросом",
+  "@statusTentative": {
+    "description": "UI text."
+  },
+  "sunday": "Воскресенье",
+  "@sunday": {
+    "description": "UI text."
+  },
+  "taskAddTime": "Добавить время",
+  "@taskAddTime": {
+    "description": "UI text."
+  },
+  "taskClearDue": "Убрать срок",
+  "@taskClearDue": {
+    "description": "UI text."
+  },
+  "taskCompleted": "Задача выполнена",
+  "@taskCompleted": {
+    "description": "UI text."
+  },
+  "taskDeleted": "Задача удалена",
+  "@taskDeleted": {
+    "description": "UI text."
+  },
+  "taskEditTitle": "Задача",
+  "@taskEditTitle": {
+    "description": "UI text."
+  },
+  "taskMarkDone": "Отметить выполненной",
+  "@taskMarkDone": {
+    "description": "UI text."
+  },
+  "taskMarkOpen": "Вернуть в работу",
+  "@taskMarkOpen": {
+    "description": "UI text."
+  },
+  "taskNoDue": "Без срока",
+  "@taskNoDue": {
+    "description": "UI text."
+  },
+  "taskOverdue": "просрочено",
+  "@taskOverdue": {
+    "description": "UI text."
+  },
+  "taskSaved": "Задача сохранена",
+  "@taskSaved": {
+    "description": "UI text."
+  },
+  "taskToEvent": "Сделать событием",
+  "@taskToEvent": {
+    "description": "UI text."
+  },
+  "tasksAll": "Все",
+  "@tasksAll": {
+    "description": "UI text."
+  },
+  "tasksCompleted": "Выполненные",
+  "@tasksCompleted": {
+    "description": "UI text."
+  },
+  "tasksCompletedEmpty": "Выполненных задач нет",
+  "@tasksCompletedEmpty": {
+    "description": "UI text."
+  },
+  "tasksQuickAddHint": "Новая задача",
+  "@tasksQuickAddHint": {
+    "description": "UI text."
+  },
+  "tasksToday": "Сегодня",
+  "@tasksToday": {
+    "description": "UI text."
+  },
+  "tasksUpcoming": "Предстоящие",
+  "@tasksUpcoming": {
+    "description": "UI text."
+  },
+  "timeZoneInfo": "Часовой пояс: {zone}",
+  "@timeZoneInfo": {
+    "description": "UI text.",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatEveryDay": "Каждый день",
+  "@repeatEveryDay": {
+    "description": "Repeat with interval 1."
+  },
+  "repeatEveryWeek": "Каждую неделю",
+  "@repeatEveryWeek": {
+    "description": "Repeat with interval 1."
+  },
+  "repeatEveryMonth": "Каждый месяц",
+  "@repeatEveryMonth": {
+    "description": "Repeat with interval 1."
+  },
+  "repeatEveryYear": "Каждый год",
+  "@repeatEveryYear": {
+    "description": "Repeat with interval 1."
   }
 }

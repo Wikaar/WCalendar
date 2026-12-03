@@ -97,6 +97,7 @@ void main() {
     await openSettings(tester);
 
     expect(find.text('Установлена версия 0.1.0'), findsOneWidget);
+    await scrollTo(tester, find.text('Проверить обновления'));
     await tester.tap(find.text('Проверить обновления'));
     await tester.pumpAndSettle();
     expect(find.text('Доступна версия 0.2.0'), findsOneWidget);
@@ -107,6 +108,7 @@ void main() {
       findsOneWidget,
     );
 
+    await scrollTo(tester, find.text('Обновить'));
     await tester.tap(find.text('Обновить'));
     await tester.pumpAndSettle();
     expect(installer.downloaded, ['wcalendar-0.2.0.apk']);
@@ -134,6 +136,7 @@ void main() {
     );
     await openSettings(tester);
 
+    await scrollTo(tester, find.text('Проверить обновления'));
     await tester.tap(find.text('Проверить обновления'));
     await tester.pumpAndSettle();
 
@@ -194,4 +197,14 @@ void main() {
       findsOneWidget,
     );
   });
+}
+
+/// Scrolls the settings list until [finder] is on screen.
+Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.dragUntilVisible(
+    finder,
+    find.byType(ListView).first,
+    const Offset(0, -300),
+  );
+  await tester.pumpAndSettle();
 }

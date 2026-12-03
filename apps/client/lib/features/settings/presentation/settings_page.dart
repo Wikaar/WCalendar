@@ -6,10 +6,12 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../reminders/presentation/reminders_page.dart';
 import '../../updates/presentation/updates_section.dart';
+import 'calendar_sections.dart';
 
-/// Settings (docs/UX_SPEC.md S12). Appearance and updates for now; the other
-/// sections follow with their features.
+/// Settings (docs/UX_SPEC.md S12). Account, language, sync and data export
+/// follow with the server (Phase 3+).
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -27,7 +29,19 @@ class SettingsPage extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 720),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [_AppearanceSection(), Divider(), UpdatesSection()],
+                children: [
+                  _AppearanceSection(),
+                  Divider(),
+                  CalendarPreferencesSection(),
+                  Divider(),
+                  CalendarsSection(),
+                  Divider(),
+                  CategoriesSection(),
+                  Divider(),
+                  NotificationStatusSection(),
+                  Divider(),
+                  UpdatesSection(),
+                ],
               ),
             ),
           ),

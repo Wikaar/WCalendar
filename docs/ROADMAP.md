@@ -13,7 +13,7 @@ Phase numbers here are the same as in `prompts/CODEX_MASTER_PROMPT.md`, which ho
 - Localization (Russian first; German and English ready).
 - Golden tests for key components.
 
-## Phase 2 — Local calendar experience
+## Phase 2 — Local calendar experience (done, v0.3.0)
 - SQLite/Drift schema and repositories.
 - Day/week/month/year UI, overlap layout, snapping, current-time indicator.
 - Calendar, category and event CRUD; event editor and details.

@@ -19,22 +19,22 @@ void main() {
       expect(find.byType(FloatingActionButton), findsOneWidget);
     });
 
-    testWidgets('Week tab switches the view; arrows move by a week', (
+    testWidgets('Week tab shows three days; arrows move by three days', (
       tester,
     ) async {
       await pumpApp(tester);
 
       await tester.tap(find.text('Неделя'));
       await tester.pumpAndSettle();
-      expect(find.text('30 ноября – 6 декабря 2026'), findsOneWidget);
+      expect(find.text('3–5 декабря 2026'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Вперёд'));
       await tester.pumpAndSettle();
-      expect(find.text('7–13 декабря 2026'), findsOneWidget);
+      expect(find.text('6–8 декабря 2026'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Сегодня'));
       await tester.pumpAndSettle();
-      expect(find.text('30 ноября – 6 декабря 2026'), findsOneWidget);
+      expect(find.text('3–5 декабря 2026'), findsOneWidget);
     });
 
     testWidgets('More opens reminders, shared calendars and settings', (
@@ -51,16 +51,13 @@ void main() {
       expect(find.byType(FloatingActionButton), findsNothing);
     });
 
-    testWidgets('create button explains that events come next', (tester) async {
+    testWidgets('create button opens the event editor', (tester) async {
       await pumpApp(tester);
 
       await tester.tap(find.byType(FloatingActionButton));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect(
-        find.text('Создание событий появится в следующей версии.'),
-        findsOneWidget,
-      );
+      expect(find.text('Новое событие'), findsOneWidget);
     });
   });
 
