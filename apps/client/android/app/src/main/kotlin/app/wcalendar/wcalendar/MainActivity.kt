@@ -12,8 +12,44 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
+    private var widgets: MethodChannel? = null
+    private var launchDate: String? = null
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        launchDate = widgetDate(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        widgetDate(intent)?.let { widgets?.invokeMethod("openDate", it) }
+    }
+
+    private fun widgetDate(intent: Intent?): String? =
+        if (intent?.action == HomeWidgets.ACTION_OPEN_DATE) intent.getStringExtra(HomeWidgets.EXTRA_DATE) else null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        widgets = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "wcalendar/widgets").apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "update" -> {
+                        val json = call.argument<String>("json")
+                        if (json == null) {
+                            result.error("ARG", "json is required", null)
+                        } else {
+                            HomeWidgets.save(applicationContext, json)
+                            result.success(null)
+                        }
+                    }
+                    "launchDate" -> {
+                        result.success(launchDate)
+                        launchDate = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "wcalendar/updater")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

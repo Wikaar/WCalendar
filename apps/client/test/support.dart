@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wcalendar/features/home_widgets/home_widgets.dart';
 import 'package:wcalendar/app.dart';
 import 'package:wcalendar/core/storage/preferences.dart';
 import 'package:wcalendar/core/theme/tokens.dart';
@@ -81,6 +82,7 @@ Future<AppDatabase> pumpApp(
         clockProvider.overrideWithValue(() => testNow),
         databaseProvider.overrideWithValue(db),
         notificationServiceProvider.overrideWithValue(notifications),
+        homeWidgetBridgeProvider.overrideWithValue(null),
         realtimeConnectorProvider.overrideWithValue(null),
         ...overrides,
       ],

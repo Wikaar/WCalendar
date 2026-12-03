@@ -1281,5 +1281,380 @@
   "openCalendar": "Открыть календарь",
   "@openCalendar": {
     "description": "Account and sync (Phase 4)."
+  },
+  "sharingSignInText": "Войдите в аккаунт, чтобы делиться календарями с семьёй и принимать приглашения.",
+  "@sharingSignInText": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingInvitationsTitle": "Приглашения",
+  "@sharingInvitationsTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingNoInvitations": "Новых приглашений нет",
+  "@sharingNoInvitations": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingVerifyEmail": "Подтвердите email, чтобы видеть приглашения и приглашать других.",
+  "@sharingVerifyEmail": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingRetry": "Повторить",
+  "@sharingRetry": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingInvitedBy": "Приглашает {name} · {role}",
+  "@sharingInvitedBy": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingAccept": "Принять",
+  "@sharingAccept": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingDecline": "Отклонить",
+  "@sharingDecline": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingAccepted": "Приглашение принято — календарь появится после синхронизации",
+  "@sharingAccepted": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingDeclined": "Приглашение отклонено",
+  "@sharingDeclined": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingMyCalendars": "Мои календари",
+  "@sharingMyCalendars": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingNoSyncedCalendars": "Календари ещё не синхронизированы",
+  "@sharingNoSyncedCalendars": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingMembers": "Участники",
+  "@sharingMembers": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingPending": "Ожидают ответа",
+  "@sharingPending": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingRevoke": "Отозвать приглашение",
+  "@sharingRevoke": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingInvite": "Пригласить",
+  "@sharingInvite": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingInviteTitle": "Пригласить в календарь",
+  "@sharingInviteTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingInviteSend": "Отправить",
+  "@sharingInviteSend": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingInviteSent": "Приглашение отправлено на {email}",
+  "@sharingInviteSent": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingEditorHint": "Может добавлять и менять события.",
+  "@sharingEditorHint": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingViewerHint": "Может только просматривать события.",
+  "@sharingViewerHint": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingLeave": "Выйти",
+  "@sharingLeave": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingLeaveTitle": "Выйти из календаря?",
+  "@sharingLeaveTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingLeaveBody": "Календарь «{name}» исчезнет с ваших устройств. Вернуться можно только по новому приглашению.",
+  "@sharingLeaveBody": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingMemberActions": "Действия",
+  "@sharingMemberActions": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingMakeRole": "Сделать: {role}",
+  "@sharingMakeRole": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingRemove": "Удалить из календаря",
+  "@sharingRemove": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingYou": "{name} (вы)",
+  "@sharingYou": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingOffline": "Нет связи с сервером. Попробуйте позже.",
+  "@sharingOffline": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingFailed": "Не получилось. Попробуйте ещё раз.",
+  "@sharingFailed": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingErrAlreadyMember": "Этот человек уже участник календаря.",
+  "@sharingErrAlreadyMember": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingErrTooMany": "В календаре слишком много участников.",
+  "@sharingErrTooMany": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "sharingErrExpired": "Срок приглашения истёк — попросите отправить новое.",
+  "@sharingErrExpired": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "roleOwner": "Владелец",
+  "@roleOwner": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "roleEditor": "Редактор",
+  "@roleEditor": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "roleViewer": "Читатель",
+  "@roleViewer": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "importExportTitle": "Импорт и экспорт",
+  "@importExportTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsImportTitle": "Импорт из файла .ics",
+  "@icsImportTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsImportSubtitle": "События из Outlook, Apple, Google и других календарей",
+  "@icsImportSubtitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsExportTitle": "Экспорт в файл .ics",
+  "@icsExportTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsExportSubtitle": "Сохранить календарь в стандартном формате",
+  "@icsExportSubtitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsExportChoose": "Какой календарь сохранить?",
+  "@icsExportChoose": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsExported": "Файл сохранён",
+  "@icsExported": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsExportFailed": "Не удалось сохранить файл",
+  "@icsExportFailed": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsReadFailed": "Не удалось прочитать файл",
+  "@icsReadFailed": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsNotCalendar": "Это не файл календаря (.ics)",
+  "@icsNotCalendar": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsPreviewTitle": "Импорт календаря",
+  "@icsPreviewTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsPreviewCounts": "Событий: {events}, из них повторяющихся: {series}",
+  "@icsPreviewCounts": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "events": {
+        "type": "int"
+      },
+      "series": {
+        "type": "int"
+      }
+    }
+  },
+  "icsPreviewErrors": "Будут пропущены: {count}",
+  "@icsPreviewErrors": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "icsPreviewWarnings": "С упрощениями: {count}",
+  "@icsPreviewWarnings": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "icsTargetCalendar": "В календарь",
+  "@icsTargetCalendar": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsImportAction": "Импортировать",
+  "@icsImportAction": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "icsImported": "Импорт завершён: новых {created}, обновлено {updated}, пропущено {skipped}",
+  "@icsImported": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "googleImportTitle": "Импорт из Google Календаря",
+  "@googleImportTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleImportSubtitle": "Однократно скопировать события из Google",
+  "@googleImportSubtitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleImportSignIn": "Доступно после входа в аккаунт",
+  "@googleImportSignIn": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleNotConfigured": "Импорт из Google не настроен на сервере",
+  "@googleNotConfigured": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleNotConfiguredBody": "Администратор сервера должен указать Google Client ID и Client Secret (docs/SERVER_SETUP.md).",
+  "@googleNotConfiguredBody": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleNotConnected": "Доступ к Google истёк — подключитесь снова.",
+  "@googleNotConnected": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleUnavailable": "Google сейчас не отвечает. Попробуйте позже.",
+  "@googleUnavailable": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "importTooLarge": "Слишком много событий для одного импорта — выберите меньше календарей.",
+  "@importTooLarge": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleConnectTitle": "Подключите Google",
+  "@googleConnectTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleConnectBody": "Откроется браузер: войдите в Google и разрешите доступ только на чтение календарей. Доступ действует один час и не сохраняется.",
+  "@googleConnectBody": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleConnect": "Открыть Google",
+  "@googleConnect": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleBrowserFailed": "Не удалось открыть браузер",
+  "@googleBrowserFailed": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleWaitingTitle": "Разрешите доступ в браузере",
+  "@googleWaitingTitle": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleWaitingBody": "Когда увидите «Готово», вернитесь сюда и нажмите «Продолжить».",
+  "@googleWaitingBody": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleReopen": "Открыть снова",
+  "@googleReopen": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleContinue": "Продолжить",
+  "@googleContinue": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleSourceCalendars": "Календари Google",
+  "@googleSourceCalendars": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googlePrimary": "Основной",
+  "@googlePrimary": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleNoTargets": "Нет календарей для импорта: нужен синхронизированный календарь, где вы владелец или редактор.",
+  "@googleNoTargets": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleImportAction": "Импортировать",
+  "@googleImportAction": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleImporting": "Копируем события…",
+  "@googleImporting": {
+    "description": "Sharing and import (Phase 5)."
+  },
+  "googleDone": "Готово: новых {created}, обновлено {updated}, удалено {deleted}, пропущено {skipped}",
+  "@googleDone": {
+    "description": "Sharing and import (Phase 5).",
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "deleted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "googleClose": "Закрыть",
+  "@googleClose": {
+    "description": "Sharing and import (Phase 5)."
   }
 }

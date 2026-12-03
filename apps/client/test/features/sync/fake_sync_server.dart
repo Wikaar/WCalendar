@@ -46,6 +46,10 @@ final class FakeSyncServer {
   /// When set, the next mutation batch is applied but the response is lost.
   bool loseNextResponse = false;
 
+  /// Extra endpoints by `METHOD /path` (without `/api/v1`): return the JSON
+  /// body, or throw an [http.Response] to answer with an error.
+  final routes = <String, Object? Function(http.Request request)>{};
+
   /// When set, every request fails as if offline.
   bool offline = false;
 
@@ -95,6 +99,14 @@ final class FakeSyncServer {
     if (offline) throw http.ClientException('offline');
     final path = request.url.path.replaceFirst('/api/v1', '');
     final query = request.url.queryParameters;
+    final route = routes['${request.method} $path'];
+    if (route != null) {
+      try {
+        return _json(route(request) ?? const <String, Object?>{});
+      } on http.Response catch (error) {
+        return error;
+      }
+    }
     if (request.method == 'POST' &&
         (path == '/auth/login' || path == '/auth/register')) {
       final body = jsonDecode(request.body) as Json;

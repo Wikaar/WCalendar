@@ -22,6 +22,10 @@ public sealed partial class WCalendarDbContext(DbContextOptions<WCalendarDbConte
     public DbSet<SyncMutation> SyncMutations => Set<SyncMutation>();
     public DbSet<SyncChange> SyncChanges => Set<SyncChange>();
     public DbSet<SyncState> SyncStates => Set<SyncState>();
+    public DbSet<CalendarInvitation> CalendarInvitations => Set<CalendarInvitation>();
+    public DbSet<ImportJob> ImportJobs => Set<ImportJob>();
+    public DbSet<ImportedEventSource> ImportedEventSources => Set<ImportedEventSource>();
+    public DbSet<GoogleConnection> GoogleConnections => Set<GoogleConnection>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -167,6 +171,54 @@ public sealed partial class WCalendarDbContext(DbContextOptions<WCalendarDbConte
             e.Property(x => x.Priority).HasMaxLength(16);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Calendar>().WithMany().HasForeignKey(x => x.CalendarId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CalendarInvitation>(e =>
+        {
+            e.ToTable("calendar_invitations", t => t.HasCheckConstraint(
+                "ck_calendar_invitations_role", "role IN ('EDITOR','VIEWER')"));
+            e.Property(x => x.InvitedEmail).HasMaxLength(320);
+            e.Property(x => x.Role).HasMaxLength(16);
+            e.HasIndex(x => x.InvitedEmail);
+            e.HasIndex(x => x.CalendarId);
+            e.HasOne<Calendar>().WithMany().HasForeignKey(x => x.CalendarId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.InvitedByUserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ImportJob>(e =>
+        {
+            e.ToTable("import_jobs", t =>
+            {
+                t.HasCheckConstraint("ck_import_jobs_provider", "provider IN ('ICS','GOOGLE')");
+                t.HasCheckConstraint("ck_import_jobs_status", "status IN ('PREVIEW','RUNNING','COMPLETED','FAILED')");
+            });
+            e.Property(x => x.Provider).HasMaxLength(16);
+            e.Property(x => x.Status).HasMaxLength(16);
+            e.Property(x => x.SourceCalendarName).HasMaxLength(300);
+            e.Property(x => x.SummaryJson).HasColumnType("jsonb");
+            e.HasIndex(x => x.UserId);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Calendar>().WithMany().HasForeignKey(x => x.TargetCalendarId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ImportedEventSource>(e =>
+        {
+            e.ToTable("imported_event_sources");
+            e.Property(x => x.Provider).HasMaxLength(16);
+            e.Property(x => x.ProviderCalendarId).HasMaxLength(500);
+            e.Property(x => x.ProviderEventId).HasMaxLength(1100);
+            e.HasIndex(x => new { x.Provider, x.ProviderCalendarId, x.ProviderEventId, x.TargetCalendarId }).IsUnique();
+            e.HasOne<CalendarEvent>().WithMany().HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<ImportJob>().WithMany().HasForeignKey(x => x.ImportJobId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<GoogleConnection>(e =>
+        {
+            e.ToTable("google_connections");
+            e.HasIndex(x => x.StateHash).IsUnique();
+            e.HasIndex(x => x.UserId);
+            e.Property(x => x.AccessToken).HasMaxLength(4096);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<SyncMutation>(e =>

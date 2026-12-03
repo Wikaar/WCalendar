@@ -149,6 +149,82 @@ public sealed class TaskItem : SyncedEntity
     public DateTime? CompletedAt { get; set; }
 }
 
+/// <summary>An invitation of an email address to a calendar (docs/DATA_MODEL.md).</summary>
+public sealed class CalendarInvitation
+{
+    public Guid Id { get; set; }
+    public Guid CalendarId { get; set; }
+
+    /// <summary>Trimmed, lower-case.</summary>
+    public string InvitedEmail { get; set; } = "";
+    public Guid InvitedByUserId { get; set; }
+
+    /// <summary>EDITOR or VIEWER.</summary>
+    public string Role { get; set; } = Roles.Viewer;
+    public DateTime ExpiresAt { get; set; }
+    public DateTime? AcceptedAt { get; set; }
+    public DateTime? DeclinedAt { get; set; }
+    public DateTime? RevokedAt { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>A one-time import into a calendar (Google Calendar).</summary>
+public sealed class ImportJob
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public string Provider { get; set; } = ImportProviders.Google;
+    public string Status { get; set; } = ImportStatuses.Running;
+    public Guid TargetCalendarId { get; set; }
+    public string? SourceCalendarName { get; set; }
+    public DateTime StartedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
+
+    /// <summary>JSON: counts of created, updated, skipped and failed items, with errors.</summary>
+    public string? SummaryJson { get; set; }
+}
+
+/// <summary>Where an imported event came from; a repeated import updates instead of duplicating.</summary>
+public sealed class ImportedEventSource
+{
+    public Guid Id { get; set; }
+    public Guid EventId { get; set; }
+    public string Provider { get; set; } = ImportProviders.Google;
+    public string ProviderCalendarId { get; set; } = "";
+    public string ProviderEventId { get; set; } = "";
+    public Guid TargetCalendarId { get; set; }
+    public Guid ImportJobId { get; set; }
+}
+
+/// <summary>
+/// A short-lived Google authorization of one user for a one-time import. Only an access
+/// token is kept (no refresh token is requested); it expires within an hour.
+/// </summary>
+public sealed class GoogleConnection
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+
+    /// <summary>SHA-256 of the OAuth <c>state</c> sent to Google.</summary>
+    public string StateHash { get; set; } = "";
+    public string? AccessToken { get; set; }
+    public DateTime? AccessTokenExpiresAt { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public static class ImportProviders
+{
+    public const string Ics = "ICS";
+    public const string Google = "GOOGLE";
+}
+
+public static class ImportStatuses
+{
+    public const string Running = "RUNNING";
+    public const string Completed = "COMPLETED";
+    public const string Failed = "FAILED";
+}
+
 /// <summary>Idempotency log: the stored result of each client mutation.</summary>
 public sealed class SyncMutation
 {

@@ -122,6 +122,9 @@ final class ApiClient {
     bool auth = true,
   }) => _send('POST', path, body: body, headers: headers, auth: auth);
 
+  Future<Object?> patch(String path, {Object? body}) =>
+      _send('PATCH', path, body: body);
+
   Future<Object?> delete(String path) => _send('DELETE', path);
 
   /// Signs in or registers ([path] `/auth/login` or `/auth/register`) and

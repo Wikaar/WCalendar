@@ -123,6 +123,9 @@ final class AccountController extends Notifier<AccountState> {
 
   AppDatabase get _db => ref.read(databaseProvider);
 
+  /// The signed-in API client, for online-only features (sharing, imports).
+  ApiClient? get api => _api;
+
   @override
   AccountState build() {
     ref.onDispose(_stop);

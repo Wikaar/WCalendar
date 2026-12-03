@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_agenda_name">WCalendar: ближайшие события</string>
+    <string name="widget_month_name">WCalendar: месяц</string>
+    <string name="widget_agenda_title">Ближайшие события</string>
+    <string name="widget_agenda_empty">Событий на две недели нет.\nОткройте WCalendar, чтобы обновить.</string>
+    <string name="widget_agenda_description">События на две недели вперёд</string>
+    <string name="widget_month_description">Календарь на месяц с отметками событий</string>
+</resources>
