@@ -5,15 +5,21 @@ import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/storage/preferences.dart';
 import '../../../core/storage/token_vault.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/time/zone.dart';
 import '../../../data/db/database.dart';
 import '../../../data/providers.dart';
 import '../data/api_client.dart';
 import '../data/entity_codec.dart';
+import '../google/google_api.dart';
+import '../google/google_oauth.dart';
+import '../google/google_sync_engine.dart';
 import 'realtime.dart';
+import 'sync_backend.dart';
 import 'sync_engine.dart';
 
 /// HTTP client of the sync API; replaced in tests.
@@ -28,7 +34,29 @@ final realtimeConnectorProvider = Provider<RealtimeConnector?>(
   (ref) => connectRealtime,
 );
 
+/// Opens a URL in the system browser; replaced in tests.
+final browserLauncherProvider = Provider<UrlLauncher>(
+  (ref) =>
+      (url) => launchUrl(url, mode: LaunchMode.externalApplication),
+);
+
+/// "Sign in with Google" (docs/DECISIONS.md D19); null when this build has
+/// no Google client id or the platform cannot do it (web).
+final googleOAuthProvider = Provider<GoogleOAuth?>(
+  (ref) => GoogleOAuth.fromEnvironment(
+    client: ref.watch(syncHttpClientProvider),
+    launch: ref.watch(browserLauncherProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+/// Base URL of the Google Calendar API; replaced in tests.
+final googleApiBaseProvider = Provider<Uri>((ref) => GoogleApi.defaultBase);
+
 enum SyncPhase { signedOut, idle, syncing, offline, error, signInAgain }
+
+/// Where the account's data lives: a WCalendar server or Google Calendar.
+enum AccountProvider { server, google }
 
 /// The signed-in account of this device.
 @immutable
@@ -37,9 +65,14 @@ final class AccountSession {
     required this.server,
     required this.user,
     required this.tokens,
+    this.provider = AccountProvider.server,
   });
 
   factory AccountSession.fromJson(Json json) => AccountSession(
+    // Sessions saved before Google mode have no provider: a server.
+    provider: json['provider'] == AccountProvider.google.name
+        ? AccountProvider.google
+        : AccountProvider.server,
     server: Uri.parse(json['server']! as String),
     user: json['user']! as Json,
     tokens: json['tokens'] == null
@@ -47,6 +80,9 @@ final class AccountSession {
         : AuthTokens.fromJson(json['tokens']! as Json),
   );
 
+  final AccountProvider provider;
+
+  /// The WCalendar server; for Google, [googleCalendarUrl].
   final Uri server;
 
   /// `id`, `email`, `displayName`, `emailVerified`, …
@@ -59,15 +95,20 @@ final class AccountSession {
   String get email => user['email'] as String? ?? '';
   String get displayName => user['displayName'] as String? ?? '';
   bool get emailVerified => user['emailVerified'] == true;
+  bool get isGoogle => provider == AccountProvider.google;
+
+  static final googleCalendarUrl = Uri.parse('https://calendar.google.com');
 
   AccountSession copyWith({Json? user, AuthTokens? tokens, bool? dropTokens}) =>
       AccountSession(
+        provider: provider,
         server: server,
         user: user ?? this.user,
         tokens: dropTokens == true ? null : tokens ?? this.tokens,
       );
 
   Json toJson() => {
+    'provider': provider.name,
     'server': server.toString(),
     'user': user,
     'tokens': tokens?.toJson(),
@@ -100,8 +141,8 @@ final class AccountState {
 /// Result of a sign-in that still has to decide what happens to this
 /// device's own data ([AccountController.completeLink]).
 final class PendingLink {
-  PendingLink._(this._api, this._session);
-  final ApiClient _api;
+  PendingLink._(this._backend, this._session);
+  final SyncBackend _backend;
   final AccountSession _session;
 }
 
@@ -114,7 +155,7 @@ final class AccountController extends Notifier<AccountState> {
   static const _period = Duration(minutes: 5);
 
   ApiClient? _api;
-  SyncEngine? _engine;
+  SyncBackend? _engine;
   RealtimeLink? _realtime;
   Timer? _debounceTimer;
   Timer? _periodic;
@@ -124,7 +165,8 @@ final class AccountController extends Notifier<AccountState> {
 
   AppDatabase get _db => ref.read(databaseProvider);
 
-  /// The signed-in API client, for online-only features (sharing, imports).
+  /// The signed-in API client, for online-only features (sharing, imports);
+  /// null in Google mode.
   ApiClient? get api => _api;
 
   @override
@@ -193,12 +235,51 @@ final class AccountController extends Notifier<AccountState> {
     }
   }
 
+  GoogleApi _googleClient(
+    AuthTokens? tokens, {
+    void Function(AuthTokens? tokens)? onTokens,
+  }) {
+    final oauth = ref.read(googleOAuthProvider);
+    return GoogleApi(
+      client: ref.read(syncHttpClientProvider),
+      tokens: tokens,
+      refresh: (refreshToken) => oauth == null
+          ? Future.error(
+              const ApiException(401, 'INVALID_GRANT', 'Sign in again.'),
+            )
+          : oauth.refresh(refreshToken),
+      onTokens: onTokens,
+      clock: ref.read(clockProvider),
+      base: ref.read(googleApiBaseProvider),
+    );
+  }
+
+  GoogleSyncEngine _googleEngine(GoogleApi api, AccountSession session) =>
+      GoogleSyncEngine(
+        _db,
+        api,
+        accountId: session.userId,
+        timeZone: ref.read(displayTimeZoneIdProvider),
+        clock: ref.read(clockProvider),
+      );
+
   Future<void> _start(AccountSession session) async {
     _stop();
-    final api = _client(session.server, session.tokens);
-    _api = api;
     final db = _db;
-    final engine = SyncEngine(db, api, userId: session.userId);
+    final SyncBackend engine;
+    ApiClient? api;
+    if (session.isGoogle) {
+      // Google mode: no realtime channel; sync on start, after changes and
+      // every few minutes.
+      engine = _googleEngine(
+        _googleClient(session.tokens, onTokens: _onTokens),
+        session,
+      );
+    } else {
+      api = _client(session.server, session.tokens);
+      _api = api;
+      engine = SyncEngine(db, api, userId: session.userId);
+    }
     _engine = engine;
     final last = await engine.meta(SyncKeys.lastSyncAt);
     // Disposed or restarted meanwhile (sign-out, app closing, tests).
@@ -219,7 +300,7 @@ final class AccountController extends Notifier<AccountState> {
         .listen((_) => _schedule());
     _periodic = Timer.periodic(_period, (_) => unawaited(syncNow()));
     final connect = ref.read(realtimeConnectorProvider);
-    if (connect != null) {
+    if (connect != null && api != null) {
       _realtime = RealtimeLink(
         connect: connect,
         url: api.realtimeUrl,
@@ -313,14 +394,49 @@ final class AccountController extends Notifier<AccountState> {
       user: response['user']! as Json,
       tokens: api.tokens,
     );
-    final engine = SyncEngine(_db, api, userId: session.userId);
+    return _linkOrAsk(SyncEngine(_db, api, userId: session.userId), session);
+  }
+
+  /// Signs in with Google in the system browser ([successPage] and
+  /// [failurePage] are shown there afterwards). Like [signIn], returns a
+  /// [PendingLink] when this device's own data needs a decision. Throws
+  /// [ApiException] (`ACCESS_DENIED`: declined), [NetworkException] or
+  /// `TimeoutException`.
+  Future<PendingLink?> signInWithGoogle({
+    required String successPage,
+    required String failurePage,
+  }) async {
+    final oauth = ref.read(googleOAuthProvider);
+    if (oauth == null) {
+      throw const ApiException(0, 'GOOGLE_UNAVAILABLE', 'Not configured.');
+    }
+    final result = await oauth.signIn(
+      successPage: successPage,
+      failurePage: failurePage,
+    );
+    final session = AccountSession(
+      provider: AccountProvider.google,
+      server: AccountSession.googleCalendarUrl,
+      user: result.user,
+      tokens: result.tokens,
+    );
+    return _linkOrAsk(
+      _googleEngine(_googleClient(result.tokens), session),
+      session,
+    );
+  }
+
+  Future<PendingLink?> _linkOrAsk(
+    SyncBackend engine,
+    AccountSession session,
+  ) async {
     final linkedTo = await engine.meta(SyncKeys.account);
     if (linkedTo == session.userId) {
       await _activate(session);
       return null;
     }
     if (linkedTo == null && await engine.hasLocalData()) {
-      return PendingLink._(api, session);
+      return PendingLink._(engine, session);
     }
     // Data of another account (whose session ended) is never merged.
     await engine.link(keepLocal: linkedTo == null);
@@ -334,12 +450,7 @@ final class AccountController extends Notifier<AccountState> {
     PendingLink pending, {
     required bool keepLocal,
   }) async {
-    final engine = SyncEngine(
-      _db,
-      pending._api,
-      userId: pending._session.userId,
-    );
-    await engine.link(keepLocal: keepLocal);
+    await pending._backend.link(keepLocal: keepLocal);
     await _activate(pending._session);
   }
 
@@ -354,7 +465,10 @@ final class AccountController extends Notifier<AccountState> {
     final session = state.session;
     final api = _api;
     _stop();
-    if (api != null && session?.tokens != null) {
+    final googleToken = session?.tokens?.refreshToken;
+    if (session != null && session.isGoogle && googleToken != null) {
+      await ref.read(googleOAuthProvider)?.revoke(googleToken);
+    } else if (api != null && session?.tokens != null) {
       try {
         await api.post(
           '/auth/logout',

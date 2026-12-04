@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../data/db/database.dart';
 import '../data/api_client.dart';
 import '../data/entity_codec.dart';
+import 'sync_backend.dart';
 
 /// Keys of [SyncMeta].
 abstract final class SyncKeys {
@@ -30,7 +31,7 @@ abstract final class ConflictCodes {
 ///   snapshot) and writes server rows unless the local row has unsent changes;
 /// * a change the server refuses becomes a [SyncConflicts] row; nothing local
 ///   is overwritten until the user decides.
-final class SyncEngine {
+final class SyncEngine implements SyncBackend {
   SyncEngine(this._db, this._api, {required this.userId})
     : _codec = EntityCodec(_db);
 
@@ -46,21 +47,18 @@ final class SyncEngine {
 
   // ------------------------------------------------------------------ meta
 
-  Future<String?> meta(String key) async => (await (_db.select(
-    _db.syncMeta,
-  )..where((m) => m.key.equals(key))).getSingleOrNull())?.value;
+  @override
+  Future<String?> meta(String key) => readSyncMeta(_db, key);
 
-  Future<void> setMeta(String key, String? value) => value == null
-      ? (_db.delete(_db.syncMeta)..where((m) => m.key.equals(key))).go()
-      : _db
-            .into(_db.syncMeta)
-            .insertOnConflictUpdate(SyncMetaRow(key: key, value: value));
+  Future<void> setMeta(String key, String? value) =>
+      writeSyncMeta(_db, key, value);
 
   /// Whether the local data already belongs to [userId].
   Future<bool> get isLinked async => await meta(SyncKeys.account) == userId;
 
   /// Push, then pull. Throws [NetworkException] when offline and
   /// [ApiException] for server errors (401: sign in again).
+  @override
   Future<void> sync({DateTime? now}) async {
     await push();
     await pull();
@@ -363,20 +361,8 @@ final class SyncEngine {
 
   /// Whether this device has data of its own worth keeping: anything beyond
   /// the default calendar and categories created at first start.
-  Future<bool> hasLocalData() async {
-    final count = await _db
-        .customSelect(
-          'SELECT '
-          '(SELECT COUNT(*) FROM events WHERE deleted_at IS NULL) + '
-          '(SELECT COUNT(*) FROM tasks WHERE deleted_at IS NULL) + '
-          '(SELECT COUNT(*) FROM calendars WHERE deleted_at IS NULL '
-          'AND is_default = 0) + '
-          '(SELECT COUNT(*) FROM categories WHERE deleted_at IS NULL '
-          'AND is_default = 0) AS n',
-        )
-        .getSingle();
-    return count.read<int>('n') > 0;
-  }
+  @override
+  Future<bool> hasLocalData() => deviceHasOwnData(_db);
 
   /// Links the local data to the signed-in account.
   ///
@@ -384,6 +370,7 @@ final class SyncEngine {
   /// uploaded; its default calendar and default categories become the
   /// account's (the account already has its own). Otherwise local data is
   /// replaced by the account's.
+  @override
   Future<void> link({required bool keepLocal}) async {
     // Download first: if that fails, nothing local has changed.
     final snapshot = <(String, Json)>[];
@@ -489,18 +476,7 @@ final class SyncEngine {
   }
 
   /// Queues every live row that was never sent.
-  Future<void> enqueueUnsynced() async {
-    for (final MapEntry(key: type, value: table) in SyncTypes.tables.entries) {
-      await _db.customStatement(
-        'INSERT INTO outbox (entity_type, entity_id, created_at) '
-        "SELECT '$type', t.id, CAST(strftime('%s', 'now') AS INTEGER) "
-        'FROM $table t WHERE t.version = 0 AND t.deleted_at IS NULL '
-        'AND NOT EXISTS (SELECT 1 FROM outbox o WHERE '
-        "o.entity_type = '$type' AND o.entity_id = t.id "
-        'AND o.mutation_id IS NULL)',
-      );
-    }
-  }
+  Future<void> enqueueUnsynced() => enqueueUnsyncedRows(_db);
 
   /// Removes all synced data and sync state (sign-out, replace on link).
   Future<void> clearSyncedData() => clearLocalData(_db);
@@ -510,6 +486,7 @@ final class SyncEngine {
   /// Resolves a conflict. [keepMine]: the local version is sent again on top
   /// of the server's (a row deleted on the server comes back as a copy).
   /// Otherwise the server's version replaces the local one.
+  @override
   Future<void> resolve(
     SyncConflictRow conflict, {
     required bool keepMine,

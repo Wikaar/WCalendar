@@ -27,6 +27,8 @@ Future<void> clearLocalData(AppDatabase db) => db.transaction(() async {
   ]) {
     await db.delete(table).go();
   }
+  // Google mode (docs/DECISIONS.md D19): local id ↔ Google id links.
+  await db.customStatement('DROP TABLE IF EXISTS google_links');
 });
 
 /// Converts between local rows and the JSON of the sync API
