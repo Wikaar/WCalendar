@@ -14,6 +14,7 @@ public sealed class FakeGoogle : IGoogleCalendarApi
     public const string Code = "auth-code";
     public List<GoogleEvent> Events { get; } = [];
     public bool Expired { get; set; }
+    public bool EventsDown { get; set; }
 
     public Uri AuthorizationUrl(string redirectUri, string state) =>
         new($"https://accounts.google.test/auth?redirect_uri={Uri.EscapeDataString(redirectUri)}&state={Uri.EscapeDataString(state)}");
@@ -27,7 +28,7 @@ public sealed class FakeGoogle : IGoogleCalendarApi
             : Task.FromResult<IReadOnlyList<GoogleCalendarEntry>>([new GoogleCalendarEntry("primary@gmail.test", "Работа", true, "#039be5", "Europe/Berlin")]);
 
     public Task<GoogleEventsPage> EventsAsync(string accessToken, string calendarId, DateTime? rangeStart, DateTime? rangeEnd, string? pageToken, CancellationToken ct) =>
-        Task.FromResult(pageToken == null
+        EventsDown ? throw new GoogleApiException("unavailable", 503) : Task.FromResult(pageToken == null
             ? new GoogleEventsPage([.. Events.Take(2)], Events.Count > 2 ? "page-2" : null, "Europe/Berlin")
             : new GoogleEventsPage([.. Events.Skip(2)], null, "Europe/Berlin"));
 }
@@ -127,6 +128,14 @@ public sealed class GoogleImportTests(DatabaseFixture database)
         events = (await user.GetJsonAsync($"/api/v1/events?from=2026-12-01T00:00:00Z&to=2027-01-15T00:00:00Z&calendarIds={target}"))["events"]!.AsArray();
         Assert.Contains(events, e => e!.Str("title") == "Отпуск в горах");
         Assert.DoesNotContain(events, e => e!.Str("title") == "Отпуск");
+
+        // Google fails during the import: an error, not a "completed" job.
+        google.EventsDown = true;
+        var (down, downError) = await user.SendAsync(HttpMethod.Post, "/api/v1/imports/google/jobs",
+            new { sourceCalendarIds = Sources, targetCalendarId = target });
+        Assert.Equal(HttpStatusCode.BadGateway, down);
+        Assert.Equal("GOOGLE_UNAVAILABLE", downError.Code());
+        google.EventsDown = false;
 
         // Expired Google access asks to connect again.
         google.Expired = true;

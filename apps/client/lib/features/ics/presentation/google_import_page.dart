@@ -46,13 +46,23 @@ class _GoogleImportPageState extends ConsumerState<GoogleImportPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(_refresh());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_refresh());
+    });
   }
 
   Future<void> _guard(Future<void> Function(ApiClient api) body) async {
-    final api = _api;
-    if (api == null) return;
     final l10n = AppLocalizations.of(context);
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _error = l10n.googleImportSignIn;
+        if (_step == _Step.loading || _step == _Step.importing) {
+          _step = _Step.connect;
+        }
+      });
+      return;
+    }
     try {
       setState(() => _error = null);
       await body(api);
@@ -79,6 +89,7 @@ class _GoogleImportPageState extends ConsumerState<GoogleImportPage> {
   Future<void> _refresh() => _guard((api) async {
     setState(() => _step = _Step.loading);
     final status = (await api.get('/imports/google/status'))! as _Json;
+    if (!mounted) return;
     if (status['configured'] != true) {
       setState(() => _step = _Step.notConfigured);
       return;
@@ -89,6 +100,7 @@ class _GoogleImportPageState extends ConsumerState<GoogleImportPage> {
     }
     final list = ((await api.get('/imports/google/calendars'))! as List)
         .cast<_Json>();
+    if (!mounted) return;
     setState(() {
       _sources = list;
       _selected
@@ -124,6 +136,7 @@ class _GoogleImportPageState extends ConsumerState<GoogleImportPage> {
               },
             ))!
             as _Json;
+    if (!mounted) return;
     unawaited(ref.read(accountControllerProvider.notifier).syncNow());
     setState(() {
       _summary = job['summary'] as _Json?;

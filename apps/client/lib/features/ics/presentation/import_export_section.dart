@@ -95,6 +95,8 @@ class ImportExportSection extends ConsumerWidget {
     final calendars = (ref.read(calendarsProvider).value ?? const [])
         .where((c) => !c.isArchived)
         .toList();
+    if (calendars.isEmpty) return;
+    final repository = ref.read(icsRepositoryProvider);
     final calendar = await showDialog<CalendarRow>(
       context: context,
       builder: (context) => SimpleDialog(
@@ -109,9 +111,10 @@ class ImportExportSection extends ConsumerWidget {
       ),
     );
     if (calendar == null) return;
-    final text = await ref.read(icsRepositoryProvider).export(calendar.id);
-    final name = calendar.name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    var name = calendar.name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
+    if (name.isEmpty || name.startsWith('.')) name = 'calendar';
     try {
+      final text = await repository.export(calendar.id);
       final saved = await FilePicker.saveFile(
         fileName: '$name.ics',
         bytes: Uint8List.fromList(utf8.encode(text)),
@@ -144,13 +147,24 @@ Future<void> importIcsText(
   final calendars = writableCalendars(
     ref.read(calendarsProvider).value ?? const [],
   );
-  if (calendars.isEmpty) return;
+  if (calendars.isEmpty) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.icsNoWritable)));
+    return;
+  }
+  // Read before the dialog: the caller may be gone when it closes.
+  final repository = ref.read(icsRepositoryProvider);
   final target = await showDialog<String>(
     context: context,
     builder: (_) => IcsPreviewDialog(parsed: parsed, calendars: calendars),
   );
   if (target == null) return;
-  final summary = await ref.read(icsRepositoryProvider).import(parsed, target);
+  final IcsImportSummary summary;
+  try {
+    summary = await repository.import(parsed, target);
+  } on Object {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.icsImportFailed)));
+    return;
+  }
   messenger.showSnackBar(
     SnackBar(
       content: Text(
