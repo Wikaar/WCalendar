@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WCalendar — политика конфиденциальности / Privacy policy</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1d1f; background: #fafafa; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; }
+  h3 { font-size: 17px; margin: 20px 0 6px; }
+  .muted { color: #6e6e73; font-size: 14px; }
+  hr { border: 0; border-top: 1px solid #ddd; margin: 48px 0; }
+  a { color: #0b63ce; }
+  ul { padding-left: 22px; }
+</style>
+</head>
+<body>
+<main>
+<p class="muted"><a href="about.html">WCalendar</a> · <a href="#en">English</a></p>
+
+<h1>Политика конфиденциальности WCalendar</h1>
+<p class="muted">Действует с 4 декабря 2026 года</p>
+
+<p>WCalendar — некоммерческий семейный календарь для Android, Windows и браузера. Исходный код открыт: <a href="https://github.com/Wikaar/WCalendar">github.com/Wikaar/WCalendar</a>. В приложении нет рекламы, аналитики и сборщиков ошибок. Мы не продаём и никому не передаём ваши данные.</p>
+
+<p>Войти в WCalendar можно двумя способами. От способа зависит, где хранятся ваши данные.</p>
+
+<h2>1. Вход через Google</h2>
+<p>События хранятся в вашем Google Календаре. Приложение обращается к Google напрямую с вашего устройства. Сервер WCalendar в этом режиме не участвует и ваших данных не получает.</p>
+<h3>Какой доступ запрашивается</h3>
+<ul>
+  <li><code>openid</code>, <code>userinfo.email</code>, <code>userinfo.profile</code> — чтобы показать в приложении, под каким аккаунтом вы вошли (имя, email, фото профиля).</li>
+  <li><code>https://www.googleapis.com/auth/calendar</code> — чтобы читать и изменять ваши календари и события: создавать, менять, переносить и удалять события, которые вы редактируете в WCalendar, и показывать календари, которыми с вами поделились.</li>
+</ul>
+<h3>Что хранится на устройстве</h3>
+<ul>
+  <li>Копия событий и календарей для работы без интернета.</li>
+  <li>Токены доступа Google — в защищённом хранилище устройства.</li>
+  <li>Категории и задачи. В этом режиме они хранятся только на устройстве и никуда не отправляются.</li>
+</ul>
+<p>Категория, цвет и ссылка события сохраняются в скрытых полях самого события в Google Календаре (<code>extendedProperties.private</code>).</p>
+<h3>Использование данных Google</h3>
+<p>Данные, полученные через API Google, используются только для показа и синхронизации вашего календаря в WCalendar. Они не передаются третьим лицам, не используются для рекламы и для обучения моделей ИИ. Использование WCalendar информации, полученной из API Google, соответствует <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, включая требования Limited Use.</p>
+<h3>Как отозвать доступ</h3>
+<p>При выходе из аккаунта в приложении доступ отзывается, а данные аккаунта удаляются с устройства. Отозвать доступ можно и в любой момент на странице <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h2>2. Вход со своим сервером WCalendar</h2>
+<p>При входе по email и паролю данные хранятся на сервере WCalendar, к которому вы подключаетесь. Сервер <code>calendar.wikar.org</code> работает на домашнем сервере в Германии. Если вы подключаетесь к другому серверу, за ваши данные отвечает его владелец.</p>
+<h3>Что хранится на сервере</h3>
+<ul>
+  <li>Аккаунт: email, отображаемое имя, часовой пояс, язык. Пароль хранится только в виде хэша (Argon2id).</li>
+  <li>Ваши календари, события, напоминания, категории и задачи, а также список людей, с которыми вы делитесь календарями.</li>
+  <li>Сессии входа на ваших устройствах.</li>
+  <li>Резервные копии базы данных.</li>
+</ul>
+<p>Удалённые записи хранятся в виде отметок об удалении не меньше 90 дней, чтобы удаление дошло до всех ваших устройств.</p>
+<h3>Письма</h3>
+<p>Сервер отправляет письма только для подтверждения email и сброса пароля. Письма уходят через почтового провайдера владельца сервера.</p>
+<h3>Импорт из Google Календаря</h3>
+<p>Если вы запускаете разовый импорт из Google на сервере, сервер получает доступ только на чтение (<code>calendar.readonly</code>) на один час. Ключ обновления доступа не запрашивается и не хранится. Импортированные события становятся вашими событиями в WCalendar.</p>
+
+<h2>Проверка обновлений</h2>
+<p>Приложения для Android и Windows проверяют новые версии на GitHub (<code>api.github.com</code>). При этом GitHub видит ваш IP-адрес, как при открытии любой страницы. Других данных не передаётся.</p>
+
+<h2>Ваши права и контакты</h2>
+<p>Вы можете запросить копию своих данных на сервере, их исправление или удаление аккаунта со всеми данными. Для этого напишите на <a href="mailto:illya@zayets.de">illya@zayets.de</a>. В режиме Google ваши данные находятся в вашем аккаунте Google, и управляете ими вы сами.</p>
+<p>Если эта политика изменится, новая версия появится на этой странице с новой датой.</p>
+
+<hr>
+
+<section id="en" lang="en">
+<h1>WCalendar Privacy Policy</h1>
+<p class="muted">Effective December 4, 2026</p>
+
+<p>WCalendar is a non-commercial family calendar for Android, Windows and the web. Its source code is public at <a href="https://github.com/Wikaar/WCalendar">github.com/Wikaar/WCalendar</a>. The app contains no ads, no analytics and no crash reporting. We never sell or share your data.</p>
+
+<p>You can sign in in two ways, and where your data lives depends on which one you use.</p>
+
+<h2>1. Sign in with Google</h2>
+<p>Your events are stored in your Google Calendar. The app talks to Google directly from your device. The WCalendar server takes no part in this mode and never receives your data.</p>
+<h3>Requested access</h3>
+<ul>
+  <li><code>openid</code>, <code>userinfo.email</code>, <code>userinfo.profile</code>: to show which account you are signed in with (name, email, profile picture).</li>
+  <li><code>https://www.googleapis.com/auth/calendar</code>: to read and change your calendars and events, so that events you create, edit, move or delete in WCalendar are saved to Google Calendar, and calendars shared with you appear in the app.</li>
+</ul>
+<h3>Stored on your device</h3>
+<ul>
+  <li>A copy of your events and calendars, so the app works offline.</li>
+  <li>Google access tokens, kept in the device's secure storage.</li>
+  <li>Categories and tasks. In this mode they stay on the device and are never sent anywhere.</li>
+</ul>
+<p>An event's category, colour and link are saved in hidden fields of that event in Google Calendar (<code>extendedProperties.private</code>).</p>
+<h3>Use of Google user data</h3>
+<p>Data received from Google APIs is used only to display and sync your calendar in WCalendar. It is not shared with third parties, not used for advertising and not used to train AI models. WCalendar's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h3>Revoking access</h3>
+<p>Signing out in the app revokes access and removes the account's data from the device. You can also revoke access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h2>2. Sign in with a WCalendar server</h2>
+<p>With email and password sign-in, your data is stored on the WCalendar server you connect to. The server <code>calendar.wikar.org</code> runs on a home server in Germany. If you use a different server, its owner is responsible for your data.</p>
+<h3>Stored on the server</h3>
+<ul>
+  <li>Your account: email, display name, time zone and language. Passwords are stored only as an Argon2id hash.</li>
+  <li>Your calendars, events, reminders, categories and tasks, and the people you share calendars with.</li>
+  <li>Sign-in sessions for your devices.</li>
+  <li>Database backups.</li>
+</ul>
+<p>Deleted records are kept as deletion markers for at least 90 days, so the deletion reaches all your devices.</p>
+<h3>Email</h3>
+<p>The server sends email only to verify your address and to reset your password, through the server owner's email provider.</p>
+<h3>Import from Google Calendar</h3>
+<p>If you run a one-time import from Google on the server, the server gets read-only access (<code>calendar.readonly</code>) for one hour. No refresh token is requested or stored. Imported events become your WCalendar events.</p>
+
+<h2>Update checks</h2>
+<p>The Android and Windows apps check GitHub (<code>api.github.com</code>) for new versions. GitHub sees your IP address, as with any web request. No other data is sent.</p>
+
+<h2>Your rights and contact</h2>
+<p>You can ask for a copy of your data on the server, for corrections, or for deletion of your account and all its data by writing to <a href="mailto:illya@zayets.de">illya@zayets.de</a>. In Google mode your data lives in your Google account, which you control.</p>
+<p>If this policy changes, the new version will appear on this page with a new date.</p>
+</section>
+</main>
+</body>
+</html>
