@@ -1,8 +1,8 @@
 # WCalendar
 
-Self-hosted calendar for Android, Windows and Web: hourly timeline, color categories, family calendars, offline-first sync.
+Calendar for Android, Windows and Web: hourly timeline, color categories, family calendars, offline-first sync — with your own WCalendar server or straight with Google Calendar ("Sign in with Google").
 
-**Status:** Phase 1 (design system and app shell) complete. See `docs/ROADMAP.md`.
+**Status:** Phases 0–6 complete, plus Google Calendar sync. See `docs/ROADMAP.md`.
 
 ## Repository layout
 
@@ -84,6 +84,10 @@ docker compose --profile proxy up -d --build
 ```
 
 The API listens on loopback only; expose it publicly through the Caddy profile.
+
+## Sign in with Google
+
+Without a server, Android and Windows builds can sync with the user's Google Calendar. It needs a Google Cloud "Desktop app" OAuth client passed at build time (`--dart-define=WCAL_GOOGLE_CLIENT_ID=…`, `--dart-define=WCAL_GOOGLE_CLIENT_SECRET=…`; GitHub Secrets of the same names for releases). Step-by-step setup in Russian: `docs/GOOGLE_SIGN_IN.md`; design: `docs/DECISIONS.md` D19.
 
 ## Releases and in-app updates
 

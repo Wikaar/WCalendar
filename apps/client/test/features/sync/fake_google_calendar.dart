@@ -49,7 +49,7 @@ final class FakeGoogleCalendar {
   /// Next listing with a sync token answers 410.
   bool expireTokens = false;
 
-  http.Client get httpClient => MockClient(_handle);
+  http.Client get httpClient => MockClient(handle);
 
   GoogleApi api() => GoogleApi(
     client: httpClient,
@@ -88,7 +88,7 @@ final class FakeGoogleCalendar {
   GJ cancel(String calendarId, String id) =>
       edit(calendarId, id, {'status': 'cancelled'});
 
-  Future<http.Response> _handle(http.Request request) async {
+  Future<http.Response> handle(http.Request request) async {
     final segments = request.url.pathSegments.skip(2).toList();
     requests.add('${request.method} /${segments.join('/')}');
     final body = request.body.isEmpty

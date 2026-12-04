@@ -12,8 +12,7 @@ abstract interface class LoopbackReceiver {
 
 /// Opens a [LoopbackReceiver]. The browser shows [successPage] or
 /// [failurePage] (plain text) after the redirect.
-typedef LoopbackOpener =
-    Future<LoopbackReceiver> Function({
-      required String successPage,
-      required String failurePage,
-    });
+typedef LoopbackOpener = Future<LoopbackReceiver> Function({
+  required String successPage,
+  required String failurePage,
+});

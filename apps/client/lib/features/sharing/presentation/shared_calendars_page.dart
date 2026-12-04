@@ -82,6 +82,25 @@ class _SharedCalendarsPageState extends ConsumerState<SharedCalendarsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final account = ref.watch(accountControllerProvider);
+    if (account.session?.isGoogle ?? false) {
+      // Google mode: sharing is done in Google Calendar; a calendar shared
+      // with the user appears in their calendar list and syncs here.
+      return PageScaffold(
+        title: l10n.navShared,
+        body: EmptyState(
+          icon: Icons.groups_outlined,
+          title: l10n.sharedGoogleTitle,
+          message: l10n.sharedGoogleText,
+          action: FilledButton.icon(
+            icon: const Icon(Icons.open_in_new),
+            label: Text(l10n.sharedGoogleOpen),
+            onPressed: () => ref.read(browserLauncherProvider)(
+              AccountSession.googleCalendarUrl,
+            ),
+          ),
+        ),
+      );
+    }
     if (account.session == null || _api == null) {
       return PageScaffold(
         title: l10n.navShared,

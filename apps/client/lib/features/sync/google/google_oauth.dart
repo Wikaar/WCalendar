@@ -148,6 +148,15 @@ final class GoogleOAuth {
         'grant_type': 'authorization_code',
         'code_verifier': verifier,
       });
+      // With granular consent the user may untick the calendar.
+      final granted = json['scope'] as String?;
+      if (granted != null && !granted.split(' ').contains(scopes.last)) {
+        throw const ApiException(
+          403,
+          'CALENDAR_SCOPE_MISSING',
+          'Calendar access was not granted.',
+        );
+      }
       final refreshToken = json['refresh_token'] as String?;
       if (refreshToken == null) {
         throw const ApiException(

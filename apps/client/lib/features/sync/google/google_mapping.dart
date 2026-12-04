@@ -83,11 +83,7 @@ String googleIdForLocal(String localId) =>
 /// carries its local id ([googleIdForLocal]), so another device gets the
 /// same id back. Other ids map to a UUID v5 of [scope] (the calendar) and
 /// the Google id; [derived] forces that (an id already used elsewhere).
-String localIdForGoogle(
-  String scope,
-  String googleId, {
-  bool derived = false,
-}) {
+String localIdForGoogle(String scope, String googleId, {bool derived = false}) {
   if (!derived && _hex32.hasMatch(googleId)) {
     return '${googleId.substring(0, 8)}-${googleId.substring(8, 12)}-'
         '${googleId.substring(12, 16)}-${googleId.substring(16, 20)}-'
@@ -141,13 +137,10 @@ GJson eventToGoogle({
 }) {
   final color = event.colorOverrideHex ?? event.categoryColorHex;
   final colorId = nearestGoogleColorId(color);
-  final popups =
-      ([
-          for (final r in reminders)
-            if (r.isEnabled) r.minutesBefore,
-        ]..sort())
-          .toSet()
-          .take(5);
+  final popups = ([
+    for (final r in reminders)
+      if (r.isEnabled) r.minutesBefore,
+  ]..sort()).toSet().take(5);
   final isOverride = event.seriesEventId != null;
   return {
     'summary': event.title,
@@ -205,9 +198,8 @@ String _exdate(EventRow series, String key) {
   if (series.isAllDay) {
     return 'EXDATE;VALUE=DATE:${key.replaceAll('-', '')}';
   }
-  final wall = ZoneConverter.named(
-    series.timezoneId,
-  ).toWall(DateTime.parse(key));
+  final wall = ZoneConverter.named(series.timezoneId)
+      .toWall(DateTime.parse(key));
   return 'EXDATE;TZID=${series.timezoneId}:${_date8(wall)}'
       'T${_two(wall.hour)}${_two(wall.minute)}${_two(wall.second)}';
 }
@@ -458,9 +450,8 @@ List<String> _exdateKeys(
   }
   final keys = <String>[];
   for (final value in line.substring(colon + 1).split(',')) {
-    final m = RegExp(
-      r'^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$',
-    ).firstMatch(value.trim());
+    final m = RegExp(r'^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$')
+        .firstMatch(value.trim());
     if (m == null) continue;
     int g(int i) => int.parse(m.group(i)!);
     final date = DateTime.utc(g(1), g(2), g(3));

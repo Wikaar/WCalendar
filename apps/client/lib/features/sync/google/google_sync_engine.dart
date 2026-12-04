@@ -104,16 +104,10 @@ final class GoogleSyncEngine implements SyncBackend {
     final entries = <Json>[];
     String? page;
     do {
-      final r =
-          await _api.get(
-                ['users', 'me', 'calendarList'],
-                query: {
-                  'showHidden': 'true',
-                  'maxResults': '250',
-                  'pageToken': ?page,
-                },
-              )
-              as Json;
+      final r = await _api.get(
+        ['users', 'me', 'calendarList'],
+        query: {'showHidden': 'true', 'maxResults': '250', 'pageToken': ?page},
+      ) as Json;
       entries.addAll(((r['items'] as List?) ?? const []).cast<Json>());
       page = r['nextPageToken'] as String?;
     } while (page != null);
@@ -144,8 +138,7 @@ final class GoogleSyncEngine implements SyncBackend {
           googleId,
           googleId,
         );
-        final localId =
-            link?.localId ?? localIdForGoogle('calendar', googleId);
+        final localId = link?.localId ?? localIdForGoogle('calendar', googleId);
         if (link == null) {
           await _links.put(
             GoogleLink(
@@ -201,8 +194,7 @@ final class GoogleSyncEngine implements SyncBackend {
           deletedAt: null,
           isDirty: false,
         );
-        if (existing != null &&
-            mapEquals(existing.toJson(), row.toJson())) {
+        if (existing != null && mapEquals(existing.toJson(), row.toJson())) {
           continue;
         }
         await _db
@@ -287,8 +279,7 @@ final class GoogleSyncEngine implements SyncBackend {
           );
           final row = await _codec.row(type, id);
           if (row != null && row.isDirty && !await _hasEntries(type, id)) {
-            final synced =
-                type != SyncTypes.category && type != SyncTypes.task;
+            final synced = type != SyncTypes.category && type != SyncTypes.task;
             await _codec.setClean(type, id, version: synced ? 1 : null);
           }
         case _Outcome.conflict:
@@ -341,16 +332,14 @@ final class GoogleSyncEngine implements SyncBackend {
       'foregroundColor': '#ffffff',
     };
     if (link == null) {
-      final created =
-          await _api.post(
-                ['calendars'],
-                body: {
-                  'summary': c.name,
-                  'description': ?c.description,
-                  'timeZone': timeZone,
-                },
-              )
-              as Json;
+      final created = await _api.post(
+        ['calendars'],
+        body: {
+          'summary': c.name,
+          'description': ?c.description,
+          'timeZone': timeZone,
+        },
+      ) as Json;
       final googleId = created['id']! as String;
       await _links.put(
         GoogleLink(
@@ -450,20 +439,19 @@ final class GoogleSyncEngine implements SyncBackend {
       final googleId = googleIdForLocal(e.id);
       Json result;
       try {
-        result =
-            await _api.post(
-                  ['calendars', calendar.googleId, 'events'],
-                  body: withoutNulls({...body, 'id': googleId}),
-                )
-                as Json;
+        result = await _api.post([
+          'calendars',
+          calendar.googleId,
+          'events',
+        ], body: withoutNulls({...body, 'id': googleId})) as Json;
       } on ApiException catch (x) {
         if (x.status != 409) rethrow;
-        result =
-            await _api.patch(
-                  ['calendars', calendar.googleId, 'events', googleId],
-                  body: body,
-                )
-                as Json;
+        result = await _api.patch([
+          'calendars',
+          calendar.googleId,
+          'events',
+          googleId,
+        ], body: body) as Json;
       }
       await _links.put(
         GoogleLink(
@@ -479,12 +467,10 @@ final class GoogleSyncEngine implements SyncBackend {
 
     var current = link;
     if (link.calendarId != calendar.googleId) {
-      final moved =
-          await _api.post(
-                ['calendars', link.calendarId, 'events', link.googleId, 'move'],
-                query: {'destination': calendar.googleId},
-              )
-              as Json;
+      final moved = await _api.post(
+        ['calendars', link.calendarId, 'events', link.googleId, 'move'],
+        query: {'destination': calendar.googleId},
+      ) as Json;
       current = link.copyWith(
         calendarId: calendar.googleId,
         etag: moved['etag'] as String?,
@@ -561,21 +547,21 @@ final class GoogleSyncEngine implements SyncBackend {
         series.recurrenceRule == null) {
       return _Outcome.done; // the series' own change sends its recurrence
     }
-    final exclusions = await (_db.select(
-      _db.eventExclusions,
-    )..where((e) => e.seriesEventId.equals(series.id) & e.deletedAt.isNull())).get();
+    final exclusions =
+        await (_db.select(_db.eventExclusions)..where(
+              (e) => e.seriesEventId.equals(series.id) & e.deletedAt.isNull(),
+            ))
+            .get();
     final body = eventToGoogle(
       event: series,
       reminders: const [],
       exclusionKeys: [for (final e in exclusions) e.originalInstanceKey],
     );
     try {
-      final result =
-          await _api.patch(
-                ['calendars', master.calendarId, 'events', master.googleId],
-                body: {'recurrence': body['recurrence']},
-              )
-              as Json;
+      final result = await _api.patch(
+        ['calendars', master.calendarId, 'events', master.googleId],
+        body: {'recurrence': body['recurrence']},
+      ) as Json;
       await _links.put(master.copyWith(etag: result['etag'] as String?));
     } on ApiException catch (e) {
       if (e.status != 404 && e.status != 410) rethrow;
@@ -603,17 +589,15 @@ final class GoogleSyncEngine implements SyncBackend {
       try {
         String? page;
         do {
-          final r =
-              await _api.get(
-                    ['calendars', calendar.googleId, 'events'],
-                    query: {
-                      'showDeleted': 'true',
-                      'maxResults': '250',
-                      'syncToken': ?token,
-                      'pageToken': ?page,
-                    },
-                  )
-                  as Json;
+          final r = await _api.get(
+            ['calendars', calendar.googleId, 'events'],
+            query: {
+              'showDeleted': 'true',
+              'maxResults': '250',
+              'syncToken': ?token,
+              'pageToken': ?page,
+            },
+          ) as Json;
           items.addAll(((r['items'] as List?) ?? const []).cast<Json>());
           page = r['nextPageToken'] as String?;
           nextToken = r['nextSyncToken'] as String? ?? nextToken;
@@ -791,13 +775,16 @@ final class GoogleSyncEngine implements SyncBackend {
       link?.etag != null &&
       link!.etag == f.etag;
 
-  Future<EventRow?> _event(String id) => (_db.select(
-    _db.events,
-  )..where((e) => e.id.equals(id))).getSingleOrNull();
+  Future<EventRow?> _event(String id) =>
+      (_db.select(_db.events)..where((e) => e.id.equals(id))).getSingleOrNull();
 
   /// Writes [row] and its reminders unless they already match: every write
   /// to a synced table starts another sync.
-  Future<void> _write(EventRow row, List<int> minutes, EventRow? existing) async {
+  Future<void> _write(
+    EventRow row,
+    List<int> minutes,
+    EventRow? existing,
+  ) async {
     final reminders = await (_db.select(
       _db.reminders,
     )..where((r) => r.eventId.equals(row.id))).get();
@@ -844,13 +831,18 @@ final class GoogleSyncEngine implements SyncBackend {
     await _codec.putDeleted(SyncTypes.event, id, version: 1);
   }
 
-  Future<void> _ensureExclusion(String seriesId, String key, DateTime now) async {
-    final rows = await (_db.select(_db.eventExclusions)..where(
-          (x) =>
-              x.seriesEventId.equals(seriesId) &
-              x.originalInstanceKey.equals(key),
-        ))
-        .get();
+  Future<void> _ensureExclusion(
+    String seriesId,
+    String key,
+    DateTime now,
+  ) async {
+    final rows =
+        await (_db.select(_db.eventExclusions)..where(
+              (x) =>
+                  x.seriesEventId.equals(seriesId) &
+                  x.originalInstanceKey.equals(key),
+            ))
+            .get();
     if (rows.any((x) => x.deletedAt == null || x.isDirty)) return;
     await _db
         .into(_db.eventExclusions)
@@ -869,14 +861,15 @@ final class GoogleSyncEngine implements SyncBackend {
   }
 
   Future<void> _removeExclusion(String seriesId, String key) async {
-    final rows = await (_db.select(_db.eventExclusions)..where(
-          (x) =>
-              x.seriesEventId.equals(seriesId) &
-              x.originalInstanceKey.equals(key) &
-              x.deletedAt.isNull() &
-              x.isDirty.equals(false),
-        ))
-        .get();
+    final rows =
+        await (_db.select(_db.eventExclusions)..where(
+              (x) =>
+                  x.seriesEventId.equals(seriesId) &
+                  x.originalInstanceKey.equals(key) &
+                  x.deletedAt.isNull() &
+                  x.isDirty.equals(false),
+            ))
+            .get();
     for (final x in rows) {
       await _codec.putDeleted(SyncTypes.exclusion, x.id, version: 1);
     }
@@ -899,13 +892,14 @@ final class GoogleSyncEngine implements SyncBackend {
       await _links.remove(_linkType, link.localId);
     }
     for (final MapEntry(key: seriesId, value: keys) in excluded.entries) {
-      final rows = await (_db.select(_db.eventExclusions)..where(
-            (x) =>
-                x.seriesEventId.equals(seriesId) &
-                x.deletedAt.isNull() &
-                x.isDirty.equals(false),
-          ))
-          .get();
+      final rows =
+          await (_db.select(_db.eventExclusions)..where(
+                (x) =>
+                    x.seriesEventId.equals(seriesId) &
+                    x.deletedAt.isNull() &
+                    x.isDirty.equals(false),
+              ))
+              .get();
       for (final x in rows) {
         if (!keys.contains(x.originalInstanceKey)) {
           await _codec.putDeleted(SyncTypes.exclusion, x.id, version: 1);
@@ -972,49 +966,47 @@ final class GoogleSyncEngine implements SyncBackend {
   // ------------------------------------------------------------------ conflicts
 
   @override
-  Future<void> resolve(
-    SyncConflictRow conflict, {
-    required bool keepMine,
-  }) => _db.transaction(() async {
-    await _links.ensure();
-    final type = conflict.entityType;
-    final id = conflict.entityId;
-    final server = conflict.serverJson == null
-        ? null
-        : decodeJson(conflict.serverJson!);
-    await _clearConflict(type, id);
-    final local = await _codec.row(type, id);
-    if (local == null) return;
-    final link = await _links.byLocal(type, id);
-    if (keepMine) {
-      if (conflict.code == ConflictCodes.versionConflict) {
-        // Send again on top of Google's version.
-        if (link != null) {
-          await _links.put(link.copyWith(etag: server?['etag'] as String?));
+  Future<void> resolve(SyncConflictRow conflict, {required bool keepMine}) =>
+      _db.transaction(() async {
+        await _links.ensure();
+        final type = conflict.entityType;
+        final id = conflict.entityId;
+        final server = conflict.serverJson == null
+            ? null
+            : decodeJson(conflict.serverJson!);
+        await _clearConflict(type, id);
+        final local = await _codec.row(type, id);
+        if (local == null) return;
+        final link = await _links.byLocal(type, id);
+        if (keepMine) {
+          if (conflict.code == ConflictCodes.versionConflict) {
+            // Send again on top of Google's version.
+            if (link != null) {
+              await _links.put(link.copyWith(etag: server?['etag'] as String?));
+            }
+            await _enqueue(type, id);
+          } else if (conflict.code == ConflictCodes.deletedOnServer &&
+              local.deletedAt == null) {
+            // Insert again with the same id (Google restores it).
+            await _links.remove(type, id);
+            await _enqueue(type, id);
+          }
+          return;
         }
-        await _enqueue(type, id);
-      } else if (conflict.code == ConflictCodes.deletedOnServer &&
-          local.deletedAt == null) {
-        // Insert again with the same id (Google restores it).
-        await _links.remove(type, id);
-        await _enqueue(type, id);
-      }
-      return;
-    }
-    await _dropEntries(type, id);
-    if (conflict.code == ConflictCodes.deletedOnServer ||
-        (link == null && local.version == 0)) {
-      await _codec.putDeleted(type, id);
-      await _links.remove(type, id);
-      return;
-    }
-    // Take Google's version: the next sync reads the calendar again.
-    await _codec.setClean(type, id);
-    if (link != null) {
-      await _links.clearEtag(type, id);
-      await setMeta('$tokenPrefix${link.calendarId}', null);
-    }
-  });
+        await _dropEntries(type, id);
+        if (conflict.code == ConflictCodes.deletedOnServer ||
+            (link == null && local.version == 0)) {
+          await _codec.putDeleted(type, id);
+          await _links.remove(type, id);
+          return;
+        }
+        // Take Google's version: the next sync reads the calendar again.
+        await _codec.setClean(type, id);
+        if (link != null) {
+          await _links.clearEtag(type, id);
+          await setMeta('$tokenPrefix${link.calendarId}', null);
+        }
+      });
 
   // ------------------------------------------------------------------ helpers
 

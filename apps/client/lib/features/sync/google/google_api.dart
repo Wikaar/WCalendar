@@ -170,7 +170,9 @@ final class GoogleApi {
   /// (`{"error": {"code", "message", "status", "errors": [{"reason"}]}}`).
   static ApiException googleError(int status, Object? json) {
     final error = json is Map<String, Object?> ? json['error'] : null;
-    final details = error is Map<String, Object?> ? error : const <String, Object?>{};
+    final details = error is Map<String, Object?>
+        ? error
+        : const <String, Object?>{};
     final reasons = details['errors'];
     final reason = reasons is List && reasons.isNotEmpty && reasons.first is Map
         ? (reasons.first as Map)['reason'] as String?
