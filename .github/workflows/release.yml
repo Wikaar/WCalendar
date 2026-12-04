@@ -92,6 +92,10 @@ jobs:
             echo "::error::Secret ANDROID_KEYSTORE_PASSWORD is not set. See docs/RELEASING.md."
             exit 1
           fi
+          # A secret pasted with a trailing newline would split the argument
+          # and break OAuth; client IDs and secrets never contain whitespace.
+          WCAL_GOOGLE_CLIENT_ID="$(printf '%s' "$WCAL_GOOGLE_CLIENT_ID" | tr -d '[:space:]')"
+          WCAL_GOOGLE_CLIENT_SECRET="$(printf '%s' "$WCAL_GOOGLE_CLIENT_SECRET" | tr -d '[:space:]')"
           flutter build apk --release \
             --build-name=${{ needs.meta.outputs.version }} \
             --build-number=${{ needs.meta.outputs.build_number }} \
@@ -136,13 +140,17 @@ jobs:
           WCAL_GOOGLE_CLIENT_ID: ${{ secrets.WCAL_GOOGLE_CLIENT_ID }}
           WCAL_GOOGLE_CLIENT_SECRET: ${{ secrets.WCAL_GOOGLE_CLIENT_SECRET }}
         shell: pwsh
-        run: >-
-          flutter build windows --release
-          --build-name=${{ needs.meta.outputs.version }}
-          --build-number=${{ needs.meta.outputs.build_number }}
-          --dart-define=WCAL_UPDATE_REPO=${{ github.repository }}
-          "--dart-define=WCAL_GOOGLE_CLIENT_ID=$env:WCAL_GOOGLE_CLIENT_ID"
-          "--dart-define=WCAL_GOOGLE_CLIENT_SECRET=$env:WCAL_GOOGLE_CLIENT_SECRET"
+        run: |
+          # Strip whitespace a pasted secret may carry (see the Android job).
+          $googleId = "$env:WCAL_GOOGLE_CLIENT_ID" -replace '\s', ''
+          $googleSecret = "$env:WCAL_GOOGLE_CLIENT_SECRET" -replace '\s', ''
+          flutter build windows --release `
+            --build-name=${{ needs.meta.outputs.version }} `
+            --build-number=${{ needs.meta.outputs.build_number }} `
+            --dart-define=WCAL_UPDATE_REPO=${{ github.repository }} `
+            "--dart-define=WCAL_GOOGLE_CLIENT_ID=$googleId" `
+            "--dart-define=WCAL_GOOGLE_CLIENT_SECRET=$googleSecret"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build installer
         shell: pwsh
         run: |
