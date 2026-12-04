@@ -74,6 +74,9 @@ Do not send full database snapshots. Use cursor-based deltas and pagination.
 - Deletion is a tombstone until all active sync windows have passed retention.
 - Idempotency key prevents duplicate creation after retries.
 
+### Google Calendar backend
+Instead of the WCalendar server a device can sync with the user's Google Calendar (`GoogleSyncEngine`, same outbox and conflict list; see `DECISIONS.md` D19).
+
 ## 5. Time and recurrence
 
 - Store timed events as UTC start/end plus IANA timezone identifier.

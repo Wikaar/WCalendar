@@ -8,8 +8,37 @@ import '../../../core/time/zone.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/account_controller.dart';
 import '../data/api_client.dart';
+import 'google_sign_in.dart';
 
-/// Sign in or create an account on a WCalendar server (docs/UX_SPEC.md S12).
+/// Merge (true) or replace (false) this device's data when it is linked to
+/// an account for the first time; null cancels.
+Future<bool?> askLinkChoice(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.linkTitle),
+      content: Text(l10n.linkText),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.actionCancel),
+        ),
+        OutlinedButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.linkReplace),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.linkKeep),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Sign in with Google, or sign in / create an account on a WCalendar
+/// server (docs/UX_SPEC.md S12).
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({this.server, this.email, super.key});
 
@@ -74,7 +103,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       );
       if (pending != null) {
         if (!mounted) return;
-        final keep = await _askLink();
+        final keep = await askLinkChoice(context);
         if (keep == null) {
           setState(() => _busy = false);
           return;
@@ -89,32 +118,6 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         _error = _message(l10n, e);
       });
     }
-  }
-
-  /// Merge (true) or replace (false) this device's data; null cancels.
-  Future<bool?> _askLink() {
-    final l10n = AppLocalizations.of(context);
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.linkTitle),
-        content: Text(l10n.linkText),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.actionCancel),
-          ),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.linkReplace),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.linkKeep),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _forgot() async {
@@ -156,6 +159,18 @@ class _AuthPageState extends ConsumerState<AuthPage> {
               child: ListView(
                 padding: const EdgeInsets.all(WTokens.space4),
                 children: [
+                  if (ref.watch(googleOAuthProvider) != null) ...[
+                    GoogleSignInButton(
+                      onSignedIn: () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(height: WTokens.space3),
+                    Text(
+                      l10n.authOrServer,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: WTokens.space3),
+                  ],
                   SegmentedButton<bool>(
                     segments: [
                       ButtonSegment(

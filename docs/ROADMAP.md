@@ -41,3 +41,6 @@ Phase numbers here are the same as in `prompts/CODEX_MASTER_PROMPT.md`, which ho
 - Accessibility guideline tests, keyboard navigation, dense-calendar performance budgets.
 - Security review: rate limits, security headers, tokens in the platform keystore; backup/restore round trip in CI.
 - Android signing, Windows installer, Web build, server image on ghcr.io and server bundle in every release; docs/SERVER_SETUP.md.
+
+## Google Calendar sync (done)
+- "Sign in with Google" (Android, Windows): events sync straight with the user's Google Calendar, no WCalendar server needed (docs/DECISIONS.md D19). Calendars and sharing come from Google; categories and tasks stay on the device. Setup: docs/GOOGLE_SIGN_IN.md.

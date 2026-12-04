@@ -84,6 +84,9 @@ jobs:
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          # "Sign in with Google" (docs/GOOGLE_SIGN_IN.md); empty = hidden.
+          WCAL_GOOGLE_CLIENT_ID: ${{ secrets.WCAL_GOOGLE_CLIENT_ID }}
+          WCAL_GOOGLE_CLIENT_SECRET: ${{ secrets.WCAL_GOOGLE_CLIENT_SECRET }}
         run: |
           if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
             echo "::error::Secret ANDROID_KEYSTORE_PASSWORD is not set. See docs/RELEASING.md."
@@ -92,7 +95,9 @@ jobs:
           flutter build apk --release \
             --build-name=${{ needs.meta.outputs.version }} \
             --build-number=${{ needs.meta.outputs.build_number }} \
-            --dart-define=WCAL_UPDATE_REPO=${{ github.repository }}
+            --dart-define=WCAL_UPDATE_REPO=${{ github.repository }} \
+            --dart-define=WCAL_GOOGLE_CLIENT_ID="$WCAL_GOOGLE_CLIENT_ID" \
+            --dart-define=WCAL_GOOGLE_CLIENT_SECRET="$WCAL_GOOGLE_CLIENT_SECRET"
           mkdir -p "$RUNNER_TEMP/out"
           cp build/app/outputs/flutter-apk/app-release.apk \
             "$RUNNER_TEMP/out/wcalendar-${{ needs.meta.outputs.version }}.apk"
@@ -127,11 +132,17 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: >-
+      - env:
+          WCAL_GOOGLE_CLIENT_ID: ${{ secrets.WCAL_GOOGLE_CLIENT_ID }}
+          WCAL_GOOGLE_CLIENT_SECRET: ${{ secrets.WCAL_GOOGLE_CLIENT_SECRET }}
+        shell: pwsh
+        run: >-
           flutter build windows --release
           --build-name=${{ needs.meta.outputs.version }}
           --build-number=${{ needs.meta.outputs.build_number }}
           --dart-define=WCAL_UPDATE_REPO=${{ github.repository }}
+          "--dart-define=WCAL_GOOGLE_CLIENT_ID=$env:WCAL_GOOGLE_CLIENT_ID"
+          "--dart-define=WCAL_GOOGLE_CLIENT_SECRET=$env:WCAL_GOOGLE_CLIENT_SECRET"
       - name: Build installer
         shell: pwsh
         run: |

@@ -9,6 +9,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../application/account_controller.dart';
 import 'auth_page.dart';
 import 'conflicts_page.dart';
+import 'google_sign_in.dart';
 
 /// Settings → "Аккаунт и синхронизация" (docs/UX_SPEC.md S12).
 class AccountSection extends ConsumerWidget {
@@ -41,15 +42,22 @@ class AccountSection extends ConsumerWidget {
               children: [
                 Text(l10n.accountSignedOutText),
                 const SizedBox(height: WTokens.space3),
-                FilledButton.icon(
-                  icon: const Icon(Icons.login),
-                  label: Text(l10n.accountSignIn),
-                  onPressed: () =>
-                      Navigator.of(context, rootNavigator: true).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const AuthPage(),
-                        ),
-                      ),
+                Wrap(
+                  spacing: WTokens.space2,
+                  runSpacing: WTokens.space2,
+                  children: [
+                    FilledButton.icon(
+                      icon: const Icon(Icons.login),
+                      label: Text(l10n.accountSignIn),
+                      onPressed: () =>
+                          Navigator.of(context, rootNavigator: true).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AuthPage(),
+                            ),
+                          ),
+                    ),
+                    const GoogleSignInButton(),
+                  ],
                 ),
               ],
             ),
@@ -86,11 +94,12 @@ class AccountSection extends ConsumerWidget {
             session.displayName.isEmpty ? session.email : session.displayName,
           ),
           subtitle: Text(
-            '${session.email}\n${l10n.accountServer(session.server.host)}',
+            '${session.email}\n'
+            '${session.isGoogle ? l10n.accountGoogleCalendar : l10n.accountServer(session.server.host)}',
           ),
           isThreeLine: true,
         ),
-        if (!session.emailVerified)
+        if (!session.isGoogle && !session.emailVerified)
           ListTile(
             leading: Icon(
               Icons.mark_email_unread_outlined,
@@ -151,7 +160,9 @@ class AccountSection extends ConsumerWidget {
             spacing: WTokens.space2,
             runSpacing: WTokens.space2,
             children: [
-              if (account.status == SyncPhase.signInAgain)
+              if (account.status == SyncPhase.signInAgain && session.isGoogle)
+                const GoogleSignInButton(filled: true)
+              else if (account.status == SyncPhase.signInAgain)
                 FilledButton.icon(
                   icon: const Icon(Icons.login),
                   label: Text(l10n.accountSignIn),

@@ -1664,5 +1664,53 @@
   "googleClose": "Закрыть",
   "@googleClose": {
     "description": "Sharing and import (Phase 5)."
+  },
+  "googleSignIn": "Войти через Google",
+  "@googleSignIn": {
+    "description": "Button: sign in with a Google account; events are stored in Google Calendar (D19)"
+  },
+  "authOrServer": "или войдите на свой сервер WCalendar",
+  "@authOrServer": {
+    "description": "Separator between Google sign-in and the server sign-in form"
+  },
+  "googleSignInBrowser": "Откроется браузер: войдите в Google и разрешите доступ к календарю, затем вернитесь сюда.",
+  "@googleSignInBrowser": {
+    "description": "Snackbar while the Google sign-in runs in the browser"
+  },
+  "googleAuthDone": "Вход выполнен. Вернитесь в WCalendar — это окно можно закрыть.",
+  "@googleAuthDone": {
+    "description": "Page shown in the browser after a successful Google sign-in"
+  },
+  "googleAuthFailed": "Вход не выполнен. Вернитесь в WCalendar и попробуйте ещё раз.",
+  "@googleAuthFailed": {
+    "description": "Page shown in the browser after a failed Google sign-in"
+  },
+  "googleSignInDenied": "Google не дал доступ: вход отменён.",
+  "@googleSignInDenied": {
+    "description": "Google sign-in declined by the user"
+  },
+  "googleSignInNoCalendar": "Без доступа к календарю WCalendar не может хранить события в Google. Войдите снова и отметьте доступ к Google Календарю.",
+  "@googleSignInNoCalendar": {
+    "description": "The calendar permission was unticked on the consent screen"
+  },
+  "googleSignInTimeout": "Вход в Google не завершён. Попробуйте ещё раз.",
+  "@googleSignInTimeout": {
+    "description": "No answer from the browser within 5 minutes"
+  },
+  "accountGoogleCalendar": "Google Календарь",
+  "@accountGoogleCalendar": {
+    "description": "Account card: where the data is stored in Google mode"
+  },
+  "sharedGoogleTitle": "Общие календари — в Google Календаре",
+  "@sharedGoogleTitle": {
+    "description": "Shared page title in Google mode"
+  },
+  "sharedGoogleText": "Доступом к календарям управляют в самом Google Календаре: откройте настройки календаря → «Доступ для отдельных пользователей и групп». Календарь, которым с вами поделились, сам появится в WCalendar.",
+  "@sharedGoogleText": {
+    "description": "Shared page text in Google mode"
+  },
+  "sharedGoogleOpen": "Открыть Google Календарь",
+  "@sharedGoogleOpen": {
+    "description": "Button: open calendar.google.com"
   }
 }

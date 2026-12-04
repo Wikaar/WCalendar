@@ -37,8 +37,8 @@ class ImportExportSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final signedIn =
-        ref.watch(accountControllerProvider).session?.tokens != null;
+    final session = ref.watch(accountControllerProvider).session;
+    final signedIn = session?.tokens != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -55,17 +55,19 @@ class ImportExportSection extends ConsumerWidget {
           subtitle: Text(l10n.icsExportSubtitle),
           onTap: () => _exportIcs(context, ref),
         ),
-        ListTile(
-          leading: const Icon(Icons.cloud_download_outlined),
-          title: Text(l10n.googleImportTitle),
-          subtitle: Text(
-            signedIn ? l10n.googleImportSubtitle : l10n.googleImportSignIn,
+        // In Google mode the events are in Google Calendar already.
+        if (session == null || !session.isGoogle)
+          ListTile(
+            leading: const Icon(Icons.cloud_download_outlined),
+            title: Text(l10n.googleImportTitle),
+            subtitle: Text(
+              signedIn ? l10n.googleImportSubtitle : l10n.googleImportSignIn,
+            ),
+            enabled: signedIn,
+            onTap: () => Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute<void>(builder: (_) => const GoogleImportPage()),
+            ),
           ),
-          enabled: signedIn,
-          onTap: () => Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute<void>(builder: (_) => const GoogleImportPage()),
-          ),
-        ),
       ],
     );
   }
