@@ -78,7 +78,7 @@ sudo ufw enable
 
 ```bash
 sudo mkdir -p /opt/wcalendar && sudo chown "$USER" /opt/wcalendar && cd /opt/wcalendar
-V=0.6.0   # нужная версия
+V=0.6.1   # нужная версия
 curl -fLO https://github.com/Wikaar/WCalendar/releases/download/v$V/wcalendar-server-$V.tar.gz
 tar -xzf wcalendar-server-$V.tar.gz --strip-components=1
 curl -fLO https://github.com/Wikaar/WCalendar/releases/download/v$V/wcalendar-web-$V.zip
@@ -102,7 +102,7 @@ cd /opt/wcalendar-src/infra
 cp .env.example .env && chmod 600 .env
 # веб-версию всё равно возьмите из релиза:
 mkdir -p web && curl -fL -o /tmp/web.zip \
-  https://github.com/Wikaar/WCalendar/releases/download/v0.6.0/wcalendar-web-0.6.0.zip \
+  https://github.com/Wikaar/WCalendar/releases/download/v0.6.1/wcalendar-web-0.6.1.zip \
   && unzip -q -o /tmp/web.zip -d web
 ```
 
