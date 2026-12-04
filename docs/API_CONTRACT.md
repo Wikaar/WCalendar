@@ -87,7 +87,7 @@ Google Calendar one-time import (needs `Google:ClientId` / `Google:ClientSecret`
 - `POST /imports/google/connect` → `{ authUrl }` (open in a browser; read-only scope)
 - `GET /imports/google/callback?code=&state=` (unauthenticated, Google redirects here: `{PublicBaseUrl}/api/v1/imports/google/callback`) → HTML page
 - `GET /imports/google/calendars` → `[{ id, summary, primary, backgroundColor, timeZone }]` (`409 GOOGLE_NOT_CONNECTED` after the 1-hour access expires)
-- `POST /imports/google/jobs` `{ sourceCalendarIds, targetCalendarId, rangeStart?, rangeEnd? }` → job (runs synchronously, ≤ 20 000 events, `IMPORT_TOO_LARGE`)
+- `POST /imports/google/jobs` `{ sourceCalendarIds, targetCalendarId, rangeStart?, rangeEnd? }` → job (runs synchronously, ≤ 20 000 events). If the import stops (`IMPORT_TOO_LARGE`, `GOOGLE_NOT_CONNECTED`, `GOOGLE_UNAVAILABLE`), the request fails with that error; the job is kept as `FAILED`, and calendars already copied stay (importing again updates them)
 - `GET /imports/{jobId}` → `{ id, provider, status, targetCalendarId, sourceCalendarName, startedAt, completedAt, summary: { created, updated, deleted, skipped, warnings } }`
 
 ## Sync

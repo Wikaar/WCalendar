@@ -1486,6 +1486,14 @@
   "@icsExportFailed": {
     "description": "Sharing and import (Phase 5)."
   },
+  "icsImportFailed": "Не удалось импортировать события",
+  "@icsImportFailed": {
+    "description": "Snackbar when saving imported ICS events fails"
+  },
+  "icsNoWritable": "Нет календаря, в который можно добавить события",
+  "@icsNoWritable": {
+    "description": "Snackbar when every calendar is archived or read-only"
+  },
   "icsReadFailed": "Не удалось прочитать файл",
   "@icsReadFailed": {
     "description": "Sharing and import (Phase 5)."

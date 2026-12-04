@@ -187,10 +187,10 @@ public sealed class GoogleImportService(
             db.Attach(job);
             job.Status = ImportStatuses.Failed;
             run.Warn(e is ApiException api ? api.Message : "The import stopped with an error.");
-            if (e is not ApiException)
-            {
-                throw;
-            }
+
+            // The client gets the error code (GOOGLE_NOT_CONNECTED, IMPORT_TOO_LARGE, ...),
+            // not a 200 with a FAILED job it could mistake for success.
+            throw;
         }
         finally
         {
